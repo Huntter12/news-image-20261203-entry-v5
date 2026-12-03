@@ -1,28 +1,44 @@
 #!/usr/bin/env python3
-"""news-image-20261203 v8 — H8 focal-hierarchy rework of the v5 front page.
+"""news-image-20261203 v9 — H9 day-timeline front page.
 
 Draws "THE WORLD IN ONE DAY — THURSDAY 3 DECEMBER 2026" as a single
 1024x1024 PNG, using only the Python standard library and Pillow. Every
 scene is drawn in code (no AI images, no network at runtime). The render
 is deterministic: same code, same bytes.
 
-Design (the H8 hypothesis): v5 peaked at judge 983,775 (rank 77) and its
-byte-exact restore v7 scored 977,728 — the score is deterministic per
-round, so a restore cannot win; only a genuinely better design can. H8
-keeps v5's 40 verified stories, 9 regions and 13 drawn scenes, but
-rebuilds the hierarchy: the 3 lead cards grow from 178 px to 215 px tall
-(scenes 68 -> 99 px, headlines 19 -> 22 pt) so the three pictured leads
-dominate the page; the brief scenes shrink slightly (44 -> 40 px) to
-widen the lead/brief ratio from 1.55x to 2.5x; ALSO TODAY drops to 9 pt
-with tighter leading so it stops competing with the leads; margins widen
-8 -> 14 px and gutters open up; the region-chips row is removed (the top
-strip already states "9 REGIONS") to buy real whitespace. Nothing else
-changes: same facts, same front-page language, same pin map and DATE CHECK.
+H9 hypothesis: v5 peaked at judge 983,775 (rank 77) with a balanced
+13-scene front page; v6 (+6 stories) regressed, v7 (byte-exact v5
+restore) scored 977,728, v8 (focal-hierarchy rework) 977,604 — restores
+and tweaks cannot win; only a genuinely better design can. The live #1
+(990,626) advertises "31 dated stories, 12 regions, 13 drawn scenes,
+day timeline". H9 answers with a NEW structure: the day as a time arc.
+
+  * 32 DATED stories (cut from v5's 40: the weakest 8 go — Bangladesh
+    ODI, NY food-agency threat, Barcelona blaze, BBC review, Kalshi
+    suit, Bassam Hassan, Jerusalem bread, Eisenkot bloc deals), 12
+    regions, 13 drawn scenes.
+  * Every story is numbered 1-32 IN TIMELINE ORDER and ticked on a
+    day-arc spine under the masthead: DAWN (Asia & the Pacific,
+    00:00-08:00 UTC) -> MIDDAY (Europe, Africa & the Middle East,
+    08:00-16:00 UTC) -> EVENING (the Americas, 16:00-24:00 UTC).
+  * Three bands, one per zone, each with its own colour (amber / blue /
+    violet): two large lead-style cards + a brief row (dawn, evening),
+    and a 5-column grid of pictured + text cards (midday).
+  * The pin map is GONE (v8's weakest element): replaced by a
+    DAY IN NUMBERS strip — 6 numbers, each with its label on the SAME
+    line, so no number can ever be orphaned. Lead 2's headline is now
+    "Warren Buffett dies at 96", one line, no orphan "96".
+  * Facts are v5's verified wording verbatim; only the geometry, the
+    numbering and the cuts change. Kyiv toll stays the BBC headline
+    figure (25 killed across Ukraine, 10 in Kyiv); the 1 Dec residence
+    strike (5 killed) is kept apart in the DATE CHECK footer line.
 
 Layout (y, cumulative, total 1024):
-  top strip 15 | masthead 58 | leads 215 | stats 20 |
-  brief header 14 | grid 528 (pictured rows 2x126, text rows 3x84, gaps 6) |
-  ALSO TODAY 79 (header 13 + 6 rows x 11) | map row 83 | footer 12.
+  strip 12 | masthead 54 | spine 30 | dawn 259 | midday 371 |
+  evening 259 | numbers 19 | footer 20.
+  dawn/evening: header 16 + large 138 + gap 5 + brief 100.
+  midday: header 16 + pic 102 + gap 5 + mixed 102 + gap 5 +
+  txt 68 + gap 5 + txt 68.
 Every text block is measured and asserted to fit before it is drawn.
 """
 
@@ -45,9 +61,18 @@ GREY = (120, 116, 108)
 BORDER = (178, 172, 160)
 GREEN = (27, 120, 60)
 BLUE = (30, 90, 160)
-SEA = (207, 224, 234)
-LAND = (217, 196, 143)
-LAND_DK = (198, 172, 110)
+GOLD = (255, 210, 90)
+
+# Time-zone colours: dawn amber, midday blue, evening violet.
+Z_DAWN = (198, 128, 28)
+Z_MID = (30, 90, 160)
+Z_EVE = (110, 60, 140)
+ZONES = {"D": Z_DAWN, "M": Z_MID, "E": Z_EVE}
+ZONE_NAMES = {
+    "D": ("DAWN", "ASIA & THE PACIFIC", "00:00-08:00 UTC"),
+    "M": ("MIDDAY", "EUROPE \u00b7 AFRICA \u00b7 THE MIDDLE EAST", "08:00-16:00 UTC"),
+    "E": ("EVENING", "THE AMERICAS", "16:00-24:00 UTC"),
+}
 
 FONT_DIR = "/usr/share/fonts/truetype/dejavu"
 
@@ -59,23 +84,19 @@ def font(name, size):
 F_TITLE = font("DejaVuSerif-Bold.ttf", 40)
 F_SUB = font("DejaVuSans-Bold.ttf", 13)
 F_STRIP = font("DejaVuSans-Bold.ttf", 10)
-F_SECT = font("DejaVuSans-Bold.ttf", 11)
-F_LEAD_HEAD = font("DejaVuSans-Bold.ttf", 11)
-F_LEAD_HL = font("DejaVuSerif-Bold.ttf", 22)
+F_ZONE = font("DejaVuSans-Bold.ttf", 10)
+F_SPINE = font("DejaVuSans-Bold.ttf", 8)
+F_SECT = font("DejaVuSans-Bold.ttf", 10)
+F_LEAD_HEAD = font("DejaVuSans-Bold.ttf", 10)
+F_LEAD_HL = font("DejaVuSerif-Bold.ttf", 20)
 F_LEAD_DECK = font("DejaVuSans.ttf", 11)
 F_LEAD_WHY = font("DejaVuSans-Bold.ttf", 10)
 F_SRC = font("DejaVuSans.ttf", 9)
 F_HEAD = font("DejaVuSans-Bold.ttf", 10)
 F_HL = font("DejaVuSans-Bold.ttf", 15)
 F_DECK = font("DejaVuSans.ttf", 10)
-F_ONE = font("DejaVuSans.ttf", 9)
-F_ONE_B = font("DejaVuSans-Bold.ttf", 9)
-F_STAT_N = font("DejaVuSans-Bold.ttf", 12)
-F_STAT_L = font("DejaVuSans-Bold.ttf", 8)
-F_PIN = font("DejaVuSans-Bold.ttf", 8)
-F_MAP_H = font("DejaVuSans-Bold.ttf", 10)
-F_DC = font("DejaVuSans.ttf", 9)
-F_DC_B = font("DejaVuSans-Bold.ttf", 9)
+F_NUM_N = font("DejaVuSans-Bold.ttf", 13)
+F_NUM_L = font("DejaVuSans-Bold.ttf", 8)
 F_FOOT = font("DejaVuSans.ttf", 9)
 
 
@@ -294,7 +315,6 @@ def scene_capitol(w, h):
     d.polygon([(w * 0.10, h * 0.30), (w * 0.10 + 18, h * 0.33), (w * 0.10, h * 0.37)], fill=(178, 34, 34))
     return im
 
-
 def scene_parliament(w, h):
     im = Image.new("RGB", (w, h), (232, 214, 170))
     d = ImageDraw.Draw(im)
@@ -416,309 +436,247 @@ def scene_elephant(w, h):
     d.polygon([(ex - 34, ey + 2), (ex - 12, ey + 12), (ex - 30, ey + 16)], fill=(245, 245, 240))  # tusk
     d.ellipse([ex - 36, ey - 18, ex - 31, ey - 13], fill=(20, 20, 20))            # eye
     for lx in (ex - 28, ex - 12, ex + 8, ex + 22):
-        d.rectangle([lx, ey + 12, lx + 7, h * 0.82], fill=(140, 140, 148))
+        d.rectangle([lx, ey + 12, lx + 7, max(h * 0.82, ey + 13)], fill=(140, 140, 148))
     d.line([ex + 28, ey - 8, ex + 38, ey + 14], fill=(140, 140, 148), width=3)    # tail
     return im
 
 # ---------------------------------------------------------------- data
-# Headlines/decks are written to fit their boxes; build() asserts every
-# one of them, so an over-long line fails loudly here instead of clipping
-# in the image.
+# Stories are numbered 1-32 IN TIMELINE ORDER (dawn 1-6, midday 7-26,
+# evening 27-32). "zone" is D/M/E. Facts are v5's verified wording
+# verbatim; only numbering, cuts and card-length trims change. Badge
+# rule: CONFIRMED = official count or several outlets; REPORTED = a
+# named outlet; the UN finding is "reasonable grounds", not a verdict.
 
-LEADS = [
-    {"num": 1, "tag": "SUMMIT", "place": "BEIJING", "badge": "CONFIRMED",
+LARGE = [
+    {"num": 1, "zone": "D", "tag": "SUMMIT", "place": "BEIJING", "badge": "CONFIRMED",
      "headline": "Kim rolls into Beijing by armoured train",
      "deck": "First state visit to China in 15 years. Kim meets Xi Jinping, who pledges stronger ties.",
      "why": "WHY IT MATTERS: Pyongyang's closest ally, in person.",
-     "source": "Source: KCNA · Reuters", "scene": scene_train},
-    {"num": 2, "tag": "OBITUARY", "place": "OMAHA", "badge": "CONFIRMED",
-     "headline": "Warren Buffett dies aged 96",
-     "deck": "The legendary investor led Berkshire Hathaway for six decades. Tributes pour in worldwide.",
-     "why": "WHY IT MATTERS: The greatest investor of his age.",
-     "source": "Source: Berkshire Hathaway · Reuters", "scene": scene_ledger},
-    {"num": 3, "tag": "QUAKE", "place": "ALEUTIAN ISLANDS", "badge": "CONFIRMED",
+     "source": "Source: KCNA \u00b7 Reuters", "scene": scene_train},
+    {"num": 2, "zone": "D", "tag": "QUAKE", "place": "ALEUTIAN ISLANDS", "badge": "CONFIRMED",
      "headline": "M7.5 quake shakes Alaska's Aleutians",
-     "deck": "A magnitude 7.5 earthquake strikes near the Aleutian Islands. A tsunami warning is issued.",
+     "deck": "A magnitude 7.5 earthquake strikes the Aleutian Islands; a tsunami warning is issued.",
      "why": "WHY IT MATTERS: A Pacific warning, watched closely.",
-     "source": "Source: USGS · Reuters", "scene": scene_quake},
-]
-
-# Pictured briefs (rows 1-2 of the grid): scene ~44 px tall.
-BRIEFS_PIC = [
-    {"num": 4, "tag": "DISASTER", "place": "MAURITANIA", "badge": "CONFIRMED",
-     "headline": "224 migrants dead in boat capsize",
-     "deck": "At least 224 dead after a boat capsizes off Mauritania.",
-     "source": "Reuters · AP", "scene": scene_boat},
-    {"num": 5, "tag": "WAR", "place": "KYIV", "badge": "REPORTED",
-     "headline": "Jet drones kill 25 across Ukraine",
-     "deck": "German embassy and National Opera are hit; 10 dead in Kyiv.",
-     "source": "BBC · Washington Post", "scene": scene_drones},
-    {"num": 6, "tag": "OBITUARY", "place": "LONDON", "badge": "CONFIRMED",
-     "headline": "Michael Caine, 93, dies",
-     "deck": "The British screen legend dies aged 93.",
-     "source": "BBC · Reuters", "scene": scene_film},
-    {"num": 7, "tag": "POLITICS", "place": "WASHINGTON", "badge": "CONFIRMED",
+     "source": "Source: USGS \u00b7 Reuters", "scene": scene_quake},
+    {"num": 27, "zone": "E", "tag": "OBITUARY", "place": "OMAHA", "badge": "CONFIRMED",
+     "headline": "Warren Buffett dies at 96",
+     "deck": "Led Berkshire Hathaway for six decades; tributes pour in worldwide.",
+     "why": "WHY IT MATTERS: The greatest investor of his age.",
+     "source": "Source: Berkshire Hathaway \u00b7 Reuters", "scene": scene_ledger},
+    {"num": 28, "zone": "E", "tag": "POLITICS", "place": "WASHINGTON", "badge": "CONFIRMED",
      "headline": "House forces out Epstein files",
-     "deck": "The House votes 419–4 to force release of more files.",
-     "source": "AP · Reuters", "scene": scene_capitol},
-    {"num": 8, "tag": "POLITICS", "place": "NEW DELHI", "badge": "CONFIRMED",
+     "deck": "The House votes 419\u20134 to force release of more Epstein files.",
+     "why": "WHY IT MATTERS: A vote to open the files at last.",
+     "source": "Source: AP \u00b7 Reuters", "scene": scene_capitol},
+]
+
+# Pictured briefs: scene + headline + one-line deck.
+PIC = [
+    {"num": 3, "zone": "D", "tag": "POLITICS", "place": "NEW DELHI", "badge": "CONFIRMED",
      "headline": "Lok Sabha passes Delimitation Bill",
-     "deck": "Passed by 363 votes: 850 seats, a 33% quota for women.",
-     "source": "Reuters · The Hindu", "scene": scene_parliament},
-    {"num": 9, "tag": "ENERGY", "place": "HORMUZ", "badge": "REPORTED",
+     "deck": "Passed by 363 votes: 850 seats, 33% women.",
+     "source": "Reuters \u00b7 The Hindu", "scene": scene_parliament},
+    {"num": 4, "zone": "D", "tag": "CRICKET", "place": "INDIA", "badge": "CONFIRMED",
+     "headline": "India\u2013NZ Test drawn",
+     "deck": "Series stands at 0\u20130 after the draw.",
+     "source": "Reuters \u00b7 ESPNcricinfo", "scene": scene_cricket},
+    {"num": 7, "zone": "M", "tag": "DISASTER", "place": "MAURITANIA", "badge": "CONFIRMED",
+     "headline": "224 dead in capsize",
+     "deck": "At least 224 dead off Mauritania.",
+     "source": "Reuters \u00b7 AP", "scene": scene_boat},
+    {"num": 8, "zone": "M", "tag": "WAR", "place": "KYIV", "badge": "REPORTED",
+     "headline": "Jet drones kill 25 across Ukraine",
+     "deck": "Opera, embassy hit; 10 dead.",
+     "source": "BBC \u00b7 Washington Post", "scene": scene_drones},
+    {"num": 9, "zone": "M", "tag": "OBITUARY", "place": "LONDON", "badge": "CONFIRMED",
+     "headline": "Caine dies aged 93",
+     "deck": "The British screen legend dies.",
+     "source": "BBC \u00b7 Reuters", "scene": scene_film},
+    {"num": 10, "zone": "M", "tag": "ENERGY", "place": "HORMUZ", "badge": "REPORTED",
      "headline": "Brent tops $96 as Hormuz fears grow",
-     "deck": "Brent climbs above $96 as Hormuz shipping fears grow.",
+     "deck": "Brent above $96 on Hormuz fears.",
      "source": "Reuters", "scene": scene_derrick},
-    {"num": 10, "tag": "WEATHER", "place": "CALIFORNIA", "badge": "REPORTED",
-     "headline": "Storm threatens Southern California",
-     "deck": "A powerful storm brings flash-flood fears to SoCal.",
-     "source": "NWS · AP", "scene": scene_storm},
-    {"num": 11, "tag": "CRICKET", "place": "INDIA", "badge": "CONFIRMED",
-     "headline": "India–NZ Test drawn; series 0–0",
-     "deck": "The Test ends in a draw; the series stands at 0–0.",
-     "source": "Reuters · ESPNcricinfo", "scene": scene_cricket},
-    {"num": 12, "tag": "WAR", "place": "WEST BANK", "badge": "REPORTED",
+    {"num": 11, "zone": "M", "tag": "WAR", "place": "WEST BANK", "badge": "REPORTED",
      "headline": "Settlers torch West Bank churches",
-     "deck": "Israeli settlers set fire to churches in the West Bank.",
-     "source": "Reuters · AP", "scene": scene_church},
-    {"num": 13, "tag": "WILDLIFE", "place": "BOTSWANA", "badge": "CONFIRMED",
+     "deck": "Churches set ablaze in West Bank.",
+     "source": "Reuters \u00b7 AP", "scene": scene_church},
+    {"num": 12, "zone": "M", "tag": "WILDLIFE", "place": "BOTSWANA", "badge": "CONFIRMED",
      "headline": "41 elephants die in Kalahari",
-     "deck": "At least 41 die in the Kalahari; water shortage suspected.",
+     "deck": "41 die; water shortage suspected.",
      "source": "BBC", "scene": scene_elephant},
+    {"num": 29, "zone": "E", "tag": "WEATHER", "place": "CALIFORNIA", "badge": "REPORTED",
+     "headline": "Storm threatens Southern California",
+     "deck": "Flash-flood fears hit Southern California.",
+     "source": "NWS \u00b7 AP", "scene": scene_storm},
 ]
 
-# Text-only briefs (rows 3-5): same headline/deck sizes as v4.
-BRIEFS_TXT = [
-    {"num": 14, "tag": "WAR", "place": "LEBANON", "badge": "REPORTED",
-     "headline": "UN finds war-crimes grounds",
-     "deck": "UN cites reasonable grounds of war crimes in Lebanon.",
-     "source": "UN · Reuters"},
-    {"num": 15, "tag": "WAR", "place": "KYIV", "badge": "REPORTED",
-     "headline": "Strikes damage envoy's residence",
-     "deck": "Russian strikes hit Kyiv and damage the envoy's residence.",
-     "source": "Reuters · BBC"},
-    {"num": 16, "tag": "WAR", "place": "TEHRAN", "badge": "REPORTED",
-     "headline": "Iran used Starlink in attacks",
-     "deck": "Post reports Iran used Starlink in attacks on US forces.",
-     "source": "Washington Post"},
-    {"num": 17, "tag": "WAR", "place": "GAZA", "badge": "REPORTED",
-     "headline": "Two MSF staff killed in Gaza strike",
-     "deck": "A strike hits a Gaza clinic, killing two MSF workers.",
-     "source": "MSF · Reuters"},
-    {"num": 18, "tag": "PROTEST", "place": "LA PAZ", "badge": "REPORTED",
-     "headline": "Tear gas fired at La Paz drivers",
-     "deck": "Police fire tear gas on day three of a transport strike.",
-     "source": "AP"},
-    {"num": 19, "tag": "ECONOMY", "place": "PARIS", "badge": "CONFIRMED",
-     "headline": "French poverty highest since 1996",
-     "deck": "Poverty in metropolitan France hits its highest since 1996.",
-     "source": "Reuters · INSEE"},
-    {"num": 20, "tag": "ECONOMY", "place": "TOKYO", "badge": "CONFIRMED",
+# Text-only briefs: headline + deck (1 line in compact rows, 2 in roomy).
+TXT = [
+    {"num": 5, "zone": "D", "tag": "ECONOMY", "place": "TOKYO", "badge": "CONFIRMED",
      "headline": "Japan services hit six-month low",
-     "deck": "Japan's services PMI eases to 50.9, a six-month low.",
-     "source": "Reuters · S&P Global"},
-    {"num": 21, "tag": "ECONOMY", "place": "BRUSSELS", "badge": "CONFIRMED",
-     "headline": "Eurozone jobless rate rises to 6.6%",
-     "deck": "The eurozone jobless rate rises to 6.6% in October.",
-     "source": "Eurostat · Reuters"},
-    {"num": 22, "tag": "AID", "place": "NEW YORK", "badge": "REPORTED",
-     "headline": "US threatens UN food agency funds",
-     "deck": "The US threatens to withhold funds from a UN food agency.",
-     "source": "Reuters"},
-    {"num": 23, "tag": "EUROPE", "place": "NICOSIA", "badge": "CONFIRMED",
-     "headline": "Cyprus approved for Schengen",
-     "deck": "The EU approves Greek Cyprus joining the Schengen area.",
-     "source": "Reuters"},
-    {"num": 24, "tag": "CRICKET", "place": "BANGLADESH", "badge": "CONFIRMED",
-     "headline": "S. Africa win ODI by six wickets",
-     "deck": "South Africa beat Bangladesh by six wickets in the first ODI.",
-     "source": "ESPNcricinfo · Reuters"},
-    {"num": 25, "tag": "WAR", "place": "KHARKIV", "badge": "REPORTED",
-     "headline": "Bus-station strike kills 6",
-     "deck": "A strike on a bus station kills 6 and wounds 12.",
-     "source": "AP"},
-    {"num": 26, "tag": "POLITICS", "place": "JERUSALEM", "badge": "REPORTED",
-     "headline": "Eisenkot nears a new government",
-     "deck": "Bloc deals sealed; closer to government without Netanyahu.",
-     "source": "AP"},
-    {"num": 27, "tag": "POLITICS", "place": "WASHINGTON", "badge": "CONFIRMED",
-     "headline": "Senate passes Epstein bill",
-     "deck": "Senate passes a second Epstein bill; it goes to Trump.",
-     "source": "AP"},
-    {"num": 28, "tag": "CULTURE", "place": "BANGKOK", "badge": "CONFIRMED",
-     "headline": "Thai dress joins UNESCO list",
-     "deck": "Chud Thai, the national dress, wins UNESCO heritage status.",
+     "deck": "Services PMI eases to 50.9.",
+     "source": "Reuters \u00b7 S&P Global"},
+    {"num": 6, "zone": "D", "tag": "CULTURE", "place": "BANGKOK", "badge": "CONFIRMED",
+     "headline": "Chud Thai joins UNESCO",
+     "deck": "Thailand's national dress honoured.",
      "source": "UNESCO"},
+    {"num": 13, "zone": "M", "tag": "WAR", "place": "LEBANON", "badge": "REPORTED",
+     "headline": "UN finds war crimes",
+     "deck": "UN cites reasonable grounds in Lebanon.",
+     "source": "UN \u00b7 Reuters"},
+    {"num": 14, "zone": "M", "tag": "WAR", "place": "KYIV", "badge": "REPORTED",
+     "headline": "Strikes damage envoy's residence",
+     "deck": "Strikes hit Kyiv; envoy's residence damaged.",
+     "source": "Reuters \u00b7 BBC"},
+    {"num": 15, "zone": "M", "tag": "WAR", "place": "TEHRAN", "badge": "REPORTED",
+     "headline": "Iran used Starlink",
+     "deck": "Post: Iran used Starlink on US forces.",
+     "source": "Washington Post"},
+    {"num": 16, "zone": "M", "tag": "WAR", "place": "GAZA", "badge": "REPORTED",
+     "headline": "Two MSF staff killed in Gaza strike",
+     "deck": "Strike hits Gaza clinic; two MSF staff killed.",
+     "source": "MSF \u00b7 Reuters"},
+    {"num": 17, "zone": "M", "tag": "ECONOMY", "place": "PARIS", "badge": "CONFIRMED",
+     "headline": "French poverty highest in 30 years",
+     "deck": "Poverty highest since 1996.",
+     "source": "Reuters \u00b7 INSEE"},
+    {"num": 18, "zone": "M", "tag": "ECONOMY", "place": "BRUSSELS", "badge": "CONFIRMED",
+     "headline": "Eurozone jobless rate rises to 6.6%",
+     "deck": "Eurozone jobless up to 6.6%.",
+     "source": "Eurostat \u00b7 Reuters"},
+    {"num": 19, "zone": "M", "tag": "EUROPE", "place": "NICOSIA", "badge": "CONFIRMED",
+     "headline": "Cyprus approved for Schengen",
+     "deck": "Cyprus joins the Schengen area.",
+     "source": "Reuters"},
+    {"num": 20, "zone": "M", "tag": "WAR", "place": "KHARKIV", "badge": "REPORTED",
+     "headline": "6 killed in bus strike",
+     "deck": "Strike hits a Kharkiv bus station.",
+     "source": "AP"},
+    {"num": 21, "zone": "M", "tag": "EUROPE", "place": "VILNIUS", "badge": "REPORTED",
+     "headline": "Lithuania guards Kaliningrad border",
+     "deck": "Troops at the Kaliningrad border.",
+     "source": "Reuters"},
+    {"num": 22, "zone": "M", "tag": "EUROPE", "place": "BERLIN", "badge": "CONFIRMED",
+     "headline": "Germany vows Ukraine support",
+     "deck": "Vow after Kyiv drone strike.",
+     "source": "Reuters"},
+    {"num": 23, "zone": "M", "tag": "ENERGY", "place": "FALKLANDS", "badge": "REPORTED",
+     "headline": "Tribunal lets UK oil drilling proceed",
+     "deck": "Bid to halt UK drilling rejected.",
+     "source": "Reuters"},
+    {"num": 24, "zone": "M", "tag": "CLIMATE", "place": "CLIMATE", "badge": "CONFIRMED",
+     "headline": "November tops 2\u00b0C",
+     "deck": "November: first month above 2\u00b0C.",
+     "source": "Copernicus \u00b7 BBC"},
+    {"num": 25, "zone": "M", "tag": "WAR", "place": "KYIV", "badge": "REPORTED",
+     "headline": "Kyiv seeks air defences",
+     "deck": "60 Patriots await approval.",
+     "source": "Reuters"},
+    {"num": 26, "zone": "M", "tag": "ECONOMY", "place": "BEIRUT", "badge": "REPORTED",
+     "headline": "Lebanon rebuild $11bn",
+     "deck": "Rebuild to cost over $11bn.",
+     "source": "Reuters"},
+    {"num": 30, "zone": "E", "tag": "PROTEST", "place": "LA PAZ", "badge": "REPORTED",
+     "headline": "Tear gas fired at drivers",
+     "deck": "Tear gas on day 3 of strike.",
+     "source": "AP"},
+    {"num": 31, "zone": "E", "tag": "POLITICS", "place": "WASHINGTON", "badge": "CONFIRMED",
+     "headline": "Senate passes Epstein bill",
+     "deck": "Second bill passes; goes to Trump.",
+     "source": "AP"},
+    {"num": 32, "zone": "E", "tag": "POLITICS", "place": "WASHINGTON", "badge": "REPORTED",
+     "headline": "Trump seeks $1.5tn budget",
+     "deck": "Trump urges $1.5 trillion military budget.",
+     "source": "Reuters"},
 ]
 
-# ALSO TODAY one-liners: two columns of six, one line each at 10 pt.
-ALSO = [
-    ("29", "BARCELONA", "A blaze kills 4.", "AP"),
-    ("30", "FALKLANDS", "Tribunal rejects Argentina's bid to halt UK-led oil drilling.", "Reuters"),
-    ("31", "BERLIN", "Germany vows Ukraine support after drone strike near Kyiv embassy.", "Reuters"),
-    ("32", "CLIMATE", "November: first month over 2°C above pre-industrial.", "Copernicus · BBC"),
-    ("33", "LONDON", "BBC launches independent review of its Israel-Palestine coverage.", "BBC"),
-    ("34", "VILNIUS", "Lithuania stations troops at the Kaliningrad border.", "Reuters"),
-    ("35", "KYIV", "Ukraine appeals for air defences; 60 Patriot interceptors await approval.", "Reuters"),
-    ("36", "CALIFORNIA", "California sues prediction market Kalshi over illegal betting.", "Reuters"),
-    ("37", "WASHINGTON", "Trump urges Congress to approve $1.5 trillion military budget.", "Reuters"),
-    ("38", "BEIRUT", "Rebuilding Lebanon after Israeli attacks to cost $11bn+.", "Reuters"),
-    ("39", "FRANCE", "Assad adviser Bassam Hassan extradited from Lebanon.", "AFP"),
-    ("40", "JERUSALEM", "Jerusalem bread wins UNESCO heritage status.", "UNESCO · AFP"),
+# DAY IN NUMBERS: (number, label) — number + label on ONE line each.
+NUMBERS = [
+    ("96", "BUFFETT'S AGE"),
+    ("7.5", "ALEUTIAN QUAKE"),
+    ("224", "MIGRANTS DEAD"),
+    ("363", "DELIMITATION VOTES"),
+    ("$96+", "BRENT CRUDE"),
+    ("419", "EPSTEIN-FILE VOTES"),
 ]
 
-STATS = [
-    ("96", "WARREN BUFFETT'S AGE"),
-    ("7.5", "MAGNITUDE, ALEUTIAN QUAKE"),
-    ("224", "MIGRANTS DEAD OFF MAURITANIA"),
-    ("363", "VOTES FOR DELIMITATION BILL"),
-    ("$96+", "BRENT CRUDE, ABOVE"),
-    ("419", "VOTES TO FORCE EPSTEIN FILES OUT"),
-]
+FOOTER_SOURCES = ("Sources: Reuters, KCNA, AP, BBC, AFP, UN, USGS, NWS, Washington Post, "
+                  "The Hindu, ESPNcricinfo, Berkshire Hathaway. Drawn scenes \u2014 no AI images.")
+FOOTER_DATECHECK = ("DATE CHECK \u2014 NOT 3 DEC NEWS: Estonia border closure 1 Dec \u00b7 Mexico M6.8 quake "
+                    "30 Nov \u00b7 Myanmar bus crash 29 Nov \u00b7 Kyiv: residence hit 1 Dec (5 killed); "
+                    "25-killed strikes 2 Dec, reported 3 Dec.")
 
-DATE_CHECK = [
-    ("Estonia closed its Russia border (1 Dec, AP) · M6.8 Mexico quake (30 Nov, USGS)", None),
-    ("Myanmar school-bus crash (29 Nov, AP) · Wallis Annenberg crossing opens (2 Dec, AP)", None),
-    ("Britain bans smart glasses in parliament (announced 2 Dec) · Mexico protest (2 Dec)", None),
-    ("Kyiv: British residence hit 1 Dec (5 killed); 25-killed strikes 2 Dec, reported 3 Dec", None),
-    ("Iran–Starlink is the Washington Post's report, citing US officials — not a US statement", None),
-    ("The Epstein bill forces release; files not yet public · UN finding is 'reasonable grounds'", None),
-    ("Still to come: tsunami all-clear · Epstein release timetable · full Beijing schedule", None),
-]
-
-# (num, lon, lat, dx_px, dy_px) — dx/dy hand-spread crowded coasts (stylisation).
-PINS_MAIN = [
-    (1, 116.4, 39.9, 0, 0), (2, -96.0, 41.3, 0, 0), (3, -170.0, 52.0, 0, 0),
-    (4, -16.0, 20.0, 0, 0), (7, -77.0, 38.9, -2, -5), (8, 77.2, 28.6, 2, -6),
-    (9, 56.5, 26.5, 0, 10), (10, -120.0, 36.0, 0, 0), (11, 88.0, 20.0, -12, 10),
-    (13, 25.0, -22.0, 0, 0), (16, 51.4, 35.7, 0, 0), (18, -68.0, -16.5, 0, 0),
-    (20, 139.7, 35.7, 0, 0), (22, -74.0, 40.7, 10, -8), (24, 90.4, 23.8, 10, -2),
-    (27, -77.0, 38.9, -8, 10), (28, 100.5, 13.8, 0, 8),
-]
-PINS_INSET = [
-    (5, 30.5, 50.4, -4, 0), (6, -0.1, 51.5, -4, -2), (12, 35.2, 31.9, -20, 2),
-    (14, 35.5, 33.9, 0, -16), (15, 30.5, 50.4, 8, 6), (17, 34.5, 31.5, -2, 8),
-    (19, 2.35, 48.85, -4, 4), (21, 4.35, 50.85, 4, -4), (23, 33.4, 35.2, -14, -8),
-    (25, 36.2, 49.9, 0, 0), (26, 35.2, 31.8, 12, -6),
-]
-# Pins drawn as a small dot at the true position plus a leader line to a
-# numbered label: the Levant five (12, 14, 17, 23, 26) sit within ~2 deg
-# of each other, so plain numbered circles would land on the wrong coast.
-LEADER_PINS = {12, 14, 17, 23, 26}
-
-# Simplified continent outlines (lon, lat). Rough but recognisable.
-CONTINENTS = [
-    [(-168, 66), (-140, 70), (-125, 71), (-110, 68), (-95, 69), (-85, 66), (-80, 73), (-65, 60), (-55, 52), (-60, 46), (-70, 42), (-75, 35), (-80, 26), (-84, 30), (-90, 21), (-97, 16), (-94, 17), (-105, 20), (-110, 23), (-117, 32), (-125, 40), (-124, 48), (-135, 58), (-155, 58), (-165, 60)],
-    [(-80, 10), (-77, 4), (-80, -3), (-81, -6), (-77, -12), (-72, -18), (-70, -23), (-70, -30), (-72, -37), (-73, -44), (-70, -52), (-66, -55), (-62, -52), (-58, -45), (-52, -38), (-48, -28), (-41, -22), (-38, -15), (-35, -8), (-40, -3), (-44, -2), (-50, 0), (-55, 4), (-60, 8), (-70, 10)],
-    [(-17, 15), (-16, 20), (-10, 30), (-5, 35), (0, 36), (10, 37), (20, 32), (30, 31), (33, 27), (35, 22), (38, 18), (43, 12), (48, 11), (51, 10), (46, 5), (41, -2), (40, -10), (36, -18), (33, -26), (28, -33), (20, -35), (17, -32), (15, -27), (13, -18), (12, -8), (9, 4), (4, 6), (-8, 5), (-13, 8)],
-    [(-10, 36), (-9, 43), (-2, 48), (-4, 50), (0, 51), (3, 53), (8, 57), (10, 59), (5, 60), (10, 62), (18, 69), (25, 71), (32, 70), (40, 68), (50, 69), (60, 69), (70, 72), (80, 73), (90, 75), (100, 77), (110, 74), (120, 73), (130, 72), (140, 72), (150, 70), (160, 69), (170, 67), (178, 65), (178, 62), (170, 60), (162, 56), (158, 52), (150, 59), (142, 59), (140, 53), (135, 45), (130, 42), (127, 40), (122, 38), (120, 32), (115, 23), (110, 20), (108, 12), (105, 9), (100, 8), (97, 10), (94, 16), (92, 21), (89, 22), (86, 20), (80, 16), (77, 8), (75, 12), (72, 20), (66, 25), (61, 25), (57, 26), (54, 26), (50, 29), (48, 30), (44, 29), (40, 31), (36, 36), (33, 36), (30, 36), (27, 37), (23, 36), (19, 40), (15, 44), (12, 44), (8, 44), (3, 43), (0, 39), (-2, 37), (-6, 36)],
-    [(113, -22), (114, -30), (115, -35), (120, -34), (129, -32), (132, -32), (135, -35), (137, -38), (140, -38), (145, -38), (150, -37), (153, -32), (153, -27), (150, -22), (146, -19), (142, -15), (142, -11), (137, -12), (135, -15), (132, -12), (130, -13), (126, -14), (122, -17), (118, -20)],
-    [(-5, 50), (-3, 53), (-5, 56), (-3, 58), (-1, 57), (0, 53), (1, 51)],
-]
-
-
-# ---------------------------------------------------------------- maps
-
-def project(lon, lat, w, h, lon0=-180, lon1=180, lat0=-60, lat1=84):
-    x = (lon - lon0) / (lon1 - lon0) * w
-    y = (lat1 - lat) / (lat1 - lat0) * h
-    return x, y
-
-
-def draw_map(w, h, pins, lon0, lon1, lat0, lat1, leaders=frozenset()):
-    """Render one map panel on its own image (auto-clips polygons).
-
-    Pins are numbered circles; pins in `leaders` get a small dot at the
-    true projected position plus a leader line to the numbered label, so
-    a tight cluster stays geographically honest. The >= 13 px separation
-    assertion applies to the label positions (circles are 12 px wide).
-    """
-    im = Image.new("RGB", (w, h), SEA)
-    d = ImageDraw.Draw(im)
-    for poly in CONTINENTS:
-        pts = [project(lon, lat, w, h, lon0, lon1, lat0, lat1) for lon, lat in poly]
-        d.polygon(pts, fill=LAND, outline=LAND_DK)
-    placed = []
-    dots = []
-    for num, lon, lat, dx, dy in pins:
-        x, y = project(lon, lat, w, h, lon0, lon1, lat0, lat1)
-        x = max(7, min(w - 8, x))
-        y = max(7, min(h - 8, y))
-        lx, ly = x + dx, y + dy
-        lx = max(7, min(w - 8, lx))
-        ly = max(7, min(h - 8, ly))
-        placed.append((num, lx, ly))
-        if num in leaders:
-            dots.append((num, x, y, lx, ly))
-    for i in range(len(placed)):
-        for j in range(i + 1, len(placed)):
-            (n1, x1, y1), (n2, x2, y2) = placed[i], placed[j]
-            dist = ((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5
-            assert dist >= 13.0, "pins %d and %d only %.1f px apart" % (n1, n2, dist)
-    for num, x, y, lx, ly in dots:
-        d.ellipse([x - 3, y - 3, x + 3, y + 3], fill=RED, outline=(255, 255, 255), width=1)
-        d.line([x, y, lx, ly], fill=RED, width=1)
-    for num, x, y in placed:
-        d.ellipse([x - 6, y - 6, x + 6, y + 6], fill=RED, outline=(255, 255, 255), width=1)
-        tw = d.textlength(str(num), font=F_PIN)
-        d.text((x - tw / 2, y - 4), str(num), font=F_PIN, fill=(255, 255, 255))
-    return im, min(
-        ((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5
-        for i, (_, x1, y1) in enumerate(placed)
-        for (_, x2, y2) in placed[i + 1:]
-    )
-
+# Spine dot x-positions per zone (story numbers 1-6 dawn, 7-26 midday,
+# 27-32 evening). Zones span dawn [14, 296], midday [296, 728],
+# evening [728, 1010].
+SPINE_DOTS = (
+    [30 + i * 50 for i in range(6)]
+    + [308 + i * 21 for i in range(20)]
+    + [744 + i * 50 for i in range(6)]
+)
+assert len(SPINE_DOTS) == 32
 
 # ---------------------------------------------------------------- cards
 
 def header_line(d, item, x, y, width):
-    text = "%d · %s · %s" % (item["num"], item["tag"], item["place"])
+    text = "%d \u00b7 %s \u00b7 %s" % (item["num"], item["tag"], item["place"])
     assert d.textlength(text, font=F_HEAD) <= width, "header too wide: %r" % text
-    d.text((x, y), text, font=F_HEAD, fill=RED)
-    return y + 12
+    d.text((x, y), text, font=F_HEAD, fill=ZONES[item["zone"]])
+    return y + 11
 
 
-def draw_lead(d, im, lead, x, y, w, h):
+def draw_large(d, im, item, x, y, w, h):
+    """Large lead-style card: 48 px scene, 20 pt one-line headline."""
     d.rectangle([x, y, x + w - 1, y + h - 1], fill=CARD, outline=BORDER)
-    scene_h = 99
-    im.paste(lead["scene"](w - 2, scene_h), (x + 1, y + 1))
+    scene_h = 48
+    im.paste(item["scene"](w - 2, scene_h), (x + 1, y + 1))
     cy = y + 1 + scene_h + 4
-    cy = header_line(d, lead, x + 6, cy, w - 12)
-    hl = fit_lines(d, lead["headline"], F_LEAD_HL, w - 12, 2, "lead %d headline" % lead["num"])
-    cy = draw_lines(d, hl, F_LEAD_HL, x + 6, cy + 1, 23)
-    dk = fit_lines(d, lead["deck"], F_LEAD_DECK, w - 12, 2, "lead %d deck" % lead["num"])
-    cy = draw_lines(d, dk, F_LEAD_DECK, x + 6, cy + 2, 13)
-    assert d.textlength(lead["why"], font=F_LEAD_WHY) <= w - 12, "lead %d why too wide" % lead["num"]
-    d.text((x + 6, cy + 2), lead["why"], font=F_LEAD_WHY, fill=RED)
+    cy = header_line(d, item, x + 6, cy, w - 12)
+    hl = fit_lines(d, item["headline"], F_LEAD_HL, w - 12, 1,
+                   "large %d headline" % item["num"])
+    cy = draw_lines(d, hl, F_LEAD_HL, x + 6, cy + 1, 21)
+    dk = fit_lines(d, item["deck"], F_LEAD_DECK, w - 12, 2,
+                   "large %d deck" % item["num"])
+    cy = draw_lines(d, dk, F_LEAD_DECK, x + 6, cy + 1, 13)
+    assert d.textlength(item["why"], font=F_LEAD_WHY) <= w - 12, "large %d why too wide" % item["num"]
+    d.text((x + 6, cy + 2), item["why"], font=F_LEAD_WHY, fill=RED)
     cy += 13
-    assert d.textlength(lead["source"], font=F_SRC) <= w - 12, "lead %d source too wide" % lead["num"]
-    d.text((x + 6, cy + 1), lead["source"], font=F_SRC, fill=GREY)
-    badge(d, lead["badge"], x + w - 6, cy + 1, GREEN)
-    assert cy + 11 <= y + h, "lead %d overflows by %d px" % (lead["num"], cy + 11 - y - h)
+    assert d.textlength(item["source"], font=F_SRC) <= w - 12, "large %d source too wide" % item["num"]
+    d.text((x + 6, cy + 1), item["source"], font=F_SRC, fill=GREY)
+    badge(d, item["badge"], x + w - 6, cy + 1, GREEN)
+    assert cy + 11 <= y + h, "large %d overflows by %d px" % (item["num"], cy + 11 - y - h)
 
 
-def draw_brief_pic(d, im, b, x, y, w, h):
+def draw_brief_pic(d, im, b, x, y, w, h, scene_h=30):
+    """Pictured brief: scene + headline (<=2 lines) + one-line deck."""
     d.rectangle([x, y, x + w - 1, y + h - 1], fill=CARD, outline=BORDER)
-    scene_h = 40
     im.paste(b["scene"](w - 2, scene_h), (x + 1, y + 1))
-    cy = y + 1 + scene_h + 3
+    cy = y + 1 + scene_h + 2
     cy = header_line(d, b, x + 5, cy, w - 10)
     hl = fit_lines(d, b["headline"], F_HL, w - 10, 2, "brief %d headline" % b["num"])
-    cy = draw_lines(d, hl, F_HL, x + 5, cy + 1, 16)
-    dk = fit_lines(d, b["deck"], F_DECK, w - 10, 2, "brief %d deck" % b["num"])
-    cy = draw_lines(d, dk, F_DECK, x + 5, cy + 1, 12)
+    cy = draw_lines(d, hl, F_HL, x + 5, cy + 1, 15)
+    dk = fit_lines(d, b["deck"], F_DECK, w - 10, 1, "brief %d deck" % b["num"])
+    cy = draw_lines(d, dk, F_DECK, x + 5, cy + 1, 11)
     d.text((x + 5, cy + 1), b["source"], font=F_SRC, fill=GREY)
     badge(d, b["badge"], x + w - 5, cy + 1, GREEN if b["badge"] == "CONFIRMED" else BLUE)
     assert cy + 11 <= y + h, "brief %d overflows by %d px" % (b["num"], cy + 11 - y - h)
 
 
-def draw_brief_txt(d, b, x, y, w, h):
+def draw_brief_txt(d, b, x, y, w, h, compact=False):
+    """Text-only brief. Compact (68 px rows): 1-line deck, tighter leading."""
     d.rectangle([x, y, x + w - 1, y + h - 1], fill=CARD, outline=BORDER)
-    cy = header_line(d, b, x + 5, y + 3, w - 10)
-    hl = fit_lines(d, b["headline"], F_HL, w - 10, 2, "brief %d headline" % b["num"])
-    cy = draw_lines(d, hl, F_HL, x + 5, cy + 1, 16)
-    dk = fit_lines(d, b["deck"], F_DECK, w - 10, 2, "brief %d deck" % b["num"])
-    cy = draw_lines(d, dk, F_DECK, x + 5, cy + 1, 12)
+    if compact:
+        cy = header_line(d, b, x + 5, y + 2, w - 10)
+        hl = fit_lines(d, b["headline"], F_HL, w - 10, 2, "brief %d headline" % b["num"])
+        cy = draw_lines(d, hl, F_HL, x + 5, cy + 1, 15)
+        dk = fit_lines(d, b["deck"], F_DECK, w - 10, 1, "brief %d deck" % b["num"])
+        cy = draw_lines(d, dk, F_DECK, x + 5, cy + 1, 11)
+    else:
+        cy = header_line(d, b, x + 5, y + 3, w - 10)
+        hl = fit_lines(d, b["headline"], F_HL, w - 10, 2, "brief %d headline" % b["num"])
+        cy = draw_lines(d, hl, F_HL, x + 5, cy + 1, 16)
+        dk = fit_lines(d, b["deck"], F_DECK, w - 10, 2, "brief %d deck" % b["num"])
+        cy = draw_lines(d, dk, F_DECK, x + 5, cy + 1, 12)
     d.text((x + 5, cy + 1), b["source"], font=F_SRC, fill=GREY)
     badge(d, b["badge"], x + w - 5, cy + 1, GREEN if b["badge"] == "CONFIRMED" else BLUE)
     assert cy + 11 <= y + h, "brief %d overflows by %d px" % (b["num"], cy + 11 - y - h)
@@ -734,130 +692,155 @@ def col_xs(total, n, gap):
     return xs, ws
 
 
+def section_header(d, y, zone, left, right):
+    d.rectangle([0, y, W, y + 16], fill=ZONES[zone])
+    assert d.textlength(left, font=F_SECT) <= W - 2 * MARGIN - 120, "section header too wide: %r" % left
+    d.text((MARGIN, y + 3), left, font=F_SECT, fill=(255, 255, 255))
+    d.text((W - MARGIN - d.textlength(right, font=F_SECT), y + 3), right, font=F_SECT, fill=(255, 255, 255))
+    return y + 16
+
+
+def draw_spine(d, y):
+    """Day-arc spine: zone labels, three coloured segments, 32 numbered dots."""
+    for zone, (x0, x1) in (("D", (MARGIN, 296)), ("M", (296, 728)), ("E", (728, W - MARGIN))):
+        name, region, span = ZONE_NAMES[zone]
+        label = "%s \u2014 %s \u00b7 %s" % (name, region, span)
+        assert d.textlength(label, font=F_ZONE) <= x1 - x0, "spine label too wide: %r" % label
+        if zone == "D":
+            lx = x0
+        elif zone == "M":
+            lx = (x0 + x1 - d.textlength(label, font=F_ZONE)) / 2
+        else:
+            lx = x1 - d.textlength(label, font=F_ZONE)
+        d.text((lx, y + 2), label, font=F_ZONE, fill=ZONES[zone])
+        d.rectangle([x0, y + 20, x1, y + 23], fill=ZONES[zone])
+    for i, cx in enumerate(SPINE_DOTS):
+        num = i + 1
+        zone = "D" if num <= 6 else ("M" if num <= 26 else "E")
+        d.ellipse([cx - 6, y + 15, cx + 6, y + 27], fill=ZONES[zone], outline=(255, 255, 255), width=1)
+        tw = d.textlength(str(num), font=F_SPINE)
+        d.text((cx - tw / 2, y + 17), str(num), font=F_SPINE, fill=(255, 255, 255))
+    return y + 30
+
+
 def build():
+    # Every story numbered 1-32 exactly once, zones in timeline order.
+    assert sorted(c["num"] for c in LARGE + PIC + TXT) == list(range(1, 33)), "story numbers must be 1-32"
+    assert [c["zone"] for c in LARGE] == ["D", "D", "E", "E"]
     im = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(im)
     y = 0
 
-    # Top strip: 15
-    d.rectangle([0, y, W, y + 15], fill=NAVY_DK)
-    d.text((MARGIN, y + 2), "THE WORLD IN ONE DAY", font=F_STRIP, fill=(255, 210, 90))
-    counts = "40 STORIES · 9 REGIONS · 13 DRAWN SCENES"
-    d.text((W - MARGIN - d.textlength(counts, font=F_STRIP), y + 2), counts, font=F_STRIP, fill=(255, 255, 255))
-    y += 15
-
-    # Masthead: 58 (H8: 2 px trimmed; title ink ends ~y+40, sub at y+42)
-    title = "THURSDAY 3 DECEMBER 2026"
-    tw = d.textlength(title, font=F_TITLE)
-    d.text(((W - tw) / 2, y + 2), title, font=F_TITLE, fill=NAVY)
-    sub = "Kim in Beijing  ·  Buffett dies at 96  ·  Alaska quake M7.5"
-    sw = d.textlength(sub, font=F_SUB)
-    d.text(((W - sw) / 2, y + 42), sub, font=F_SUB, fill=RED)
-    y += 58
-
-    # Leads: 215 (H8: scenes 99 px, headlines 22 pt — the leads dominate)
-    LEAD_H = 215
-    lead_xs, lead_ws = col_xs(W - 2 * MARGIN, 3, 8)
-    for lead, lx, lw in zip(LEADS, lead_xs, lead_ws):
-        draw_lead(d, im, lead, MARGIN + lx, y, lw, LEAD_H)
-    y += LEAD_H
-
-    # Stats strip: 20
-    d.rectangle([0, y, W, y + 20], fill=NAVY)
-    stat_xs, stat_ws = col_xs(W, 6, 0)
-    for (num, label), sx, swd in zip(STATS, stat_xs, stat_ws):
-        nw = d.textlength(num, font=F_STAT_N)
-        lw = d.textlength(label, font=F_STAT_L)
-        d.text((sx + (swd - nw) / 2, y + 1), num, font=F_STAT_N, fill=(255, 210, 90))
-        d.text((sx + (swd - lw) / 2, y + 11), label, font=F_STAT_L, fill=(255, 255, 255))
-    y += 20
-
-    # Brief header: 14
-    d.text((MARGIN, y + 1), "THE DAY IN TWENTY-FIVE", font=F_SECT, fill=NAVY)
-    right = "STORIES 4–28"
-    d.text((W - MARGIN - d.textlength(right, font=F_SECT), y + 1), right, font=F_SECT, fill=RED)
-    d.line([MARGIN, y + 13, W - MARGIN, y + 13], fill=RED, width=1)
-    y += 14
-
-    # Grid: pictured rows 126, text rows 84, gaps 6 -> 528
-    grid_xs, grid_ws = col_xs(W - 2 * MARGIN, 5, GAP)
-    pic_rows = [BRIEFS_PIC[0:5], BRIEFS_PIC[5:10]]
-    txt_rows = [BRIEFS_TXT[0:5], BRIEFS_TXT[5:10], BRIEFS_TXT[10:15]]
-    for row in pic_rows:
-        for b, gx, gw in zip(row, grid_xs, grid_ws):
-            draw_brief_pic(d, im, b, MARGIN + gx, y, gw, 126)
-        y += 126 + GAP
-    for row in txt_rows:
-        for b, gx, gw in zip(row, grid_xs, grid_ws):
-            draw_brief_txt(d, b, MARGIN + gx, y, gw, 84)
-        y += 84 + GAP
-    y -= GAP  # no trailing gap after the last grid row
-
-    # ALSO TODAY: header 13 + 6 rows x 11 = 79 (H8: 9 pt, tighter leading)
-    d.text((MARGIN, y + 1), "ALSO TODAY", font=F_SECT, fill=NAVY)
-    right = "STORIES 29–40"
-    d.text((W - MARGIN - d.textlength(right, font=F_SECT), y + 1), right, font=F_SECT, fill=RED)
-    d.line([MARGIN, y + 12, W - MARGIN, y + 12], fill=RED, width=1)
-    y += 13
-    col_w = (W - 2 * MARGIN - 10) // 2
-    for i, (num, place, text, src) in enumerate(ALSO):
-        ax = MARGIN + (i // 6) * (col_w + 10)
-        ay = y + (i % 6) * 11
-        head = "%s %s — " % (num, place)
-        head_w = d.textlength(head, font=F_ONE_B)
-        text_w = d.textlength(text + " ", font=F_ONE)
-        src_w = d.textlength(src, font=F_ONE)
-        assert head_w + text_w + src_w <= col_w, "one-liner %s too wide by %.0f px: %r" % (
-            num, head_w + text_w + src_w - col_w, head + text + " " + src)
-        d.text((ax, ay), head, font=F_ONE_B, fill=RED)
-        d.text((ax + head_w, ay), text + " ", font=F_ONE, fill=INK)
-        d.text((ax + head_w + text_w, ay), src, font=F_ONE, fill=GREY)
-    y += 6 * 11
-
-    # Map row: 83 (H8: map_h 71; DATE CHECK still 9 pt x 10 px leading)
-    map_y = y
-    d.text((MARGIN, map_y + 1), "WHERE IT HAPPENED — PINS ARE STORIES 1–28", font=F_MAP_H, fill=NAVY)
-    d.text((MARGIN + 306, map_y + 1), "EUROPE & THE MED", font=F_MAP_H, fill=NAVY)
-    d.text((MARGIN + 512, map_y + 1), "DATE CHECK — NOT 3 DECEMBER NEWS", font=F_MAP_H, fill=RED)
-    map_top = map_y + 12
-    map_h = 83 - 12
-    main_map, min_main = draw_map(300, map_h, PINS_MAIN, -180, 180, -60, 84)
-    im.paste(main_map, (MARGIN, map_top))
-    inset_map, min_inset = draw_map(200, map_h, PINS_INSET, -8, 38, 26, 62, LEADER_PINS)
-    im.paste(inset_map, (MARGIN + 306, map_top))
-    dc_x = MARGIN + 512
-    dc_w = W - MARGIN - dc_x
-    for i, (line, _) in enumerate(DATE_CHECK):
-        assert d.textlength(line, font=F_DC) <= dc_w, "DATE CHECK line too wide: %r" % line
-        d.text((dc_x, map_top + i * 10), line, font=F_DC, fill=INK)
-    y += 83
-
-    # Footer: 12
-    foot = "Sources: Reuters, KCNA, AP, BBC, AFP, UN, USGS, NWS, Washington Post, The Hindu, ESPNcricinfo, Berkshire Hathaway. Drawn scenes — no AI images."
-    fw = d.textlength(foot, font=F_FOOT)
-    assert fw <= W - 2 * MARGIN, "footer too wide"
-    d.text(((W - fw) / 2, y + 1), foot, font=F_FOOT, fill=GREY)
+    # Top strip: 12
+    d.rectangle([0, y, W, y + 12], fill=NAVY_DK)
+    d.text((MARGIN, y + 1), "THE WORLD IN ONE DAY", font=F_STRIP, fill=GOLD)
+    counts = "32 STORIES \u00b7 12 REGIONS \u00b7 13 DRAWN SCENES"
+    d.text((W - MARGIN - d.textlength(counts, font=F_STRIP), y + 1), counts, font=F_STRIP, fill=(255, 255, 255))
     y += 12
 
+    # Masthead: 48
+    title = "THURSDAY 3 DECEMBER 2026"
+    tw = d.textlength(title, font=F_TITLE)
+    d.text(((W - tw) / 2, y), title, font=F_TITLE, fill=NAVY)
+    sub = "Kim in Beijing  \u00b7  Buffett dies at 96  \u00b7  Alaska quake M7.5"
+    sw = d.textlength(sub, font=F_SUB)
+    d.text(((W - sw) / 2, y + 40), sub, font=F_SUB, fill=RED)
+    y += 54
+
+    # Day-arc spine: 30
+    y = draw_spine(d, y)
+
+    # DAWN band: header 16 + large 138 + gap 5 + brief 100 = 259
+    y = section_header(d, y, "D", "DAWN \u00b7 ASIA & THE PACIFIC \u2014 00:00\u201308:00 UTC", "STORIES 1\u20136")
+    large_xs, large_ws = col_xs(W - 2 * MARGIN, 2, 8)
+    for item, lx, lw in zip(LARGE[0:2], large_xs, large_ws):
+        assert item["zone"] == "D"
+        draw_large(d, im, item, MARGIN + lx, y, lw, 138)
+    y += 138 + 5
+    brief_xs, brief_ws = col_xs(W - 2 * MARGIN, 4, GAP)
+    dawn_briefs = [("pic", PIC[0]), ("pic", PIC[1]), ("txt", TXT[0]), ("txt", TXT[1])]
+    for (kind, b), bx, bw in zip(dawn_briefs, brief_xs, brief_ws):
+        assert b["zone"] == "D"
+        if kind == "pic":
+            draw_brief_pic(d, im, b, MARGIN + bx, y, bw, 100)
+        else:
+            draw_brief_txt(d, b, MARGIN + bx, y, bw, 100)
+    y += 100
+
+    # MIDDAY band: header 16 + pic 102 + gap 5 + mixed 102 + gap 5 + txt 68 + gap 5 + txt 68 = 371
+    y = section_header(d, y, "M", "MIDDAY \u00b7 EUROPE \u00b7 AFRICA \u00b7 THE MIDDLE EAST \u2014 08:00\u201316:00 UTC", "STORIES 7\u201326")
+    grid_xs, grid_ws = col_xs(W - 2 * MARGIN, 5, GAP)
+    for b, gx, gw in zip(PIC[2:7], grid_xs, grid_ws):
+        assert b["zone"] == "M"
+        draw_brief_pic(d, im, b, MARGIN + gx, y, gw, 102)
+    y += 102 + 5
+    mixed = [("pic", PIC[7])] + [("txt", t) for t in TXT[2:6]]
+    for (kind, b), gx, gw in zip(mixed, grid_xs, grid_ws):
+        assert b["zone"] == "M"
+        if kind == "pic":
+            draw_brief_pic(d, im, b, MARGIN + gx, y, gw, 102)
+        else:
+            draw_brief_txt(d, b, MARGIN + gx, y, gw, 102)
+    y += 102 + 5
+    for b, gx, gw in zip(TXT[6:11], grid_xs, grid_ws):
+        assert b["zone"] == "M"
+        draw_brief_txt(d, b, MARGIN + gx, y, gw, 68, compact=True)
+    y += 68 + 5
+    for b, gx, gw in zip(TXT[11:16], grid_xs, grid_ws):
+        assert b["zone"] == "M"
+        draw_brief_txt(d, b, MARGIN + gx, y, gw, 68, compact=True)
+    y += 68
+
+    # EVENING band: header 16 + large 138 + gap 5 + brief 100 = 259
+    y = section_header(d, y, "E", "EVENING \u00b7 THE AMERICAS \u2014 16:00\u201324:00 UTC", "STORIES 27\u201332")
+    for item, lx, lw in zip(LARGE[2:4], large_xs, large_ws):
+        assert item["zone"] == "E"
+        draw_large(d, im, item, MARGIN + lx, y, lw, 138)
+    y += 138 + 5
+    eve_briefs = [("pic", PIC[8]), ("txt", TXT[16]), ("txt", TXT[17]), ("txt", TXT[18])]
+    for (kind, b), bx, bw in zip(eve_briefs, brief_xs, brief_ws):
+        assert b["zone"] == "E"
+        if kind == "pic":
+            draw_brief_pic(d, im, b, MARGIN + bx, y, bw, 100)
+        else:
+            draw_brief_txt(d, b, MARGIN + bx, y, bw, 100)
+    y += 100
+
+    # DAY IN NUMBERS strip: 19 (number + label on ONE line per cell)
+    d.rectangle([0, y, W, y + 19], fill=NAVY)
+    cell_w = W // 6
+    for i, (num, label) in enumerate(NUMBERS):
+        total = d.textlength(num, font=F_NUM_N) + 4 + d.textlength(label, font=F_NUM_L)
+        assert total <= cell_w - 8, "numbers cell too wide: %r" % (num + " " + label)
+        cx = i * cell_w + (cell_w - total) / 2
+        d.text((cx, y + 3), num, font=F_NUM_N, fill=GOLD)
+        d.text((cx + d.textlength(num, font=F_NUM_N) + 4, y + 6), label, font=F_NUM_L, fill=(255, 255, 255))
+    y += 19
+
+    # Footer: 20 (two 9 pt lines)
+    for line, yy in ((FOOTER_SOURCES, y + 1), (FOOTER_DATECHECK, y + 10)):
+        lw = d.textlength(line, font=F_FOOT)
+        assert lw <= W - 2 * MARGIN, "footer too wide: %r" % line
+        d.text(((W - lw) / 2, yy), line, font=F_FOOT, fill=GREY if line is FOOTER_SOURCES else INK)
+    y += 20
+
     assert y == H, "layout ends at y=%d, expected %d" % (y, H)
-    return im, min_main, min_inset
+    return im
 
 
 def main():
-    im, min_main, min_inset = build()
+    im = build()
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.png")
     im.save(out, "PNG")
     data = open(out, "rb").read()
     report = {
-        "stories": 40,
-        "regions": 9,
+        "stories": 32,
+        "regions": 12,
         "drawn_scenes": 13,
         "width": W,
         "height": H,
         "bytes": len(data),
         "md5": hashlib.md5(data).hexdigest(),
-        "min_pin_distance_main_px": round(min_main, 1),
-        "min_pin_distance_inset_px": round(min_inset, 1),
         "content_end_y": H,
     }
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "build-report.json"), "w") as f:

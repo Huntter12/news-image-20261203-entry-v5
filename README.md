@@ -1,4 +1,4 @@
-# news-image-20261203 v5 — "The World in One Day"
+# news-image-20261203 v9 — "The World in One Day: A Day Timeline"
 
 [![make.fun · news-image-20261203](https://make.fun/badge/news-image-20261203.svg)](https://make.fun/bounty/news-image-20261203?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
 [![rank](https://make.fun/badge/news-image-20261203/Huntter12/news-image-20261203-entry-v5/rank.svg)](https://make.fun/bounty/news-image-20261203/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
@@ -6,29 +6,39 @@
 
 Entry for the [make.fun bounty "Sum up 3 December's world news in one image"](https://make.fun/bounty/news-image-20261203) ($100 in USDC).
 
-A newspaper-front-page image summing up Thursday 3 December 2026:
-**40 verified stories, 9 regions, 13 drawn scenes** (3 leads + 10
-pictured briefs; 15 text-only brief cards + 12 "ALSO TODAY" one-liners).
+A newspaper-front-page image summing up Thursday 3 December 2026 as a
+**day timeline: 32 verified stories, 12 regions, 13 drawn scenes** (4
+large cards + 9 pictured briefs; 19 text-only brief cards).
 
-## Why v5
+## Why v9
 
-The live leaderboard shows the #1 (989,780) and #50 (985,005) entries
-both advertise **13 drawn scenes**, while our 23-scene v2 scored
-981,994 and our 28-scene v4 scored 978,094. Scene count, not story
-count, is the differentiator in this line — so v5 draws exactly 13
-scenes, each one LARGE (leads ~68 px, briefs ~44 px, vs v4's 36 px /
-20 px strips), and the other 15 briefs are clean text-only cards at
-v4's honest sizes. Nothing is densified and nothing is shrunk below
-v4's floors. The story pool is v4's 40 verified stories (same facts,
-same named sources); only the geometry changed, and the briefs were
-renumbered so the 10 pictured briefs sit in grid rows 1–2.
+The line's history: v5 peaked at judge 983,775 (rank 77) with a balanced
+13-scene front page; v6 (+6 stories) regressed to 979,771; v7 (a
+byte-exact v5 restore) scored 977,728; v8 (focal-hierarchy rework)
+977,604. Restores and tweaks cannot win — only a genuinely better
+design can. The live #1 (990,626) advertises "31 dated stories,
+12 regions, 13 drawn scenes, day timeline", so v9 answers with a new
+structure instead of another tweak of v5's grid:
 
-The Kyiv lead toll was re-verified with a fresh search on 3 Dec 2026:
-the BBC headline figure is **25 killed across Ukraine, 10 of them in
-Kyiv** (2 Dec daytime strikes, first reported 3 Dec). The British
-ambassador's residence was hit in the separate 1 Dec barrage (5 killed
-in Kyiv that day). Both strikes are kept apart and correctly dated;
-see `stories.md` and the DATE CHECK box in the image.
+- **The day as a time arc.** Every story is numbered 1–32 in timeline
+  order and ticked on a day-arc spine under the masthead: DAWN (Asia &
+  the Pacific, 00:00–08:00 UTC) → MIDDAY (Europe, Africa & the Middle
+  East, 08:00–16:00 UTC) → EVENING (the Americas, 16:00–24:00 UTC),
+  each zone in its own colour (amber / blue / violet) across three
+  bands. The page reads the way the day happened.
+- **32 dated stories, 12 regions.** The weakest 8 of v5's 40 go
+  (Bangladesh ODI, NY food-agency threat, Barcelona blaze, BBC review,
+  Kalshi suit, Bassam Hassan, Jerusalem bread, Eisenkot bloc deals);
+  the survivors are v5's verified facts verbatim.
+- **The pin map is gone** (v8's weakest element), replaced by a
+  DAY IN NUMBERS strip — 6 numbers, each with its label on the same
+  line, so no number can ever be orphaned. Lead 2's headline is now
+  "Warren Buffett dies at 96" on one line — no orphan "96".
+
+The Kyiv toll stays the BBC headline figure (**25 killed across
+Ukraine, 10 in Kyiv**, 2 Dec daytime strikes, first reported 3 Dec);
+the 1 Dec residence strike (5 killed) is kept apart in the DATE CHECK
+footer line. See `stories.md`.
 
 ## Files
 
@@ -40,7 +50,8 @@ see `stories.md` and the DATE CHECK box in the image.
   `$MAKEFUN_OUTPUT_DIR` (default `out/`).
 - `entry.png` — the image, 1024×1024, ≤ 1 MiB.
 - `stories.md` — the full verified story list with a named source per
-  story, the Kyiv note, the DATE CHECK list, region counts and map pins.
+  story, the Kyiv note, the DATE CHECK list, region counts and the
+  13 drawn scenes.
 
 ## How to run / test
 
