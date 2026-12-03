@@ -1,43 +1,39 @@
 #!/usr/bin/env python3
-"""news-image-20261203 v9 — H9 day-timeline front page.
+"""news-image-20261203 v10 — H10 day-timeline front page, lead scenes restored.
 
 Draws "THE WORLD IN ONE DAY — THURSDAY 3 DECEMBER 2026" as a single
 1024x1024 PNG, using only the Python standard library and Pillow. Every
 scene is drawn in code (no AI images, no network at runtime). The render
 is deterministic: same code, same bytes.
 
-H9 hypothesis: v5 peaked at judge 983,775 (rank 77) with a balanced
-13-scene front page; v6 (+6 stories) regressed, v7 (byte-exact v5
-restore) scored 977,728, v8 (focal-hierarchy rework) 977,604 — restores
-and tweaks cannot win; only a genuinely better design can. The live #1
-(990,626) advertises "31 dated stories, 12 regions, 13 drawn scenes,
-day timeline". H9 answers with a NEW structure: the day as a time arc.
+H10 hypothesis: v9 (judge 981,072, rank 260) proved the day-timeline
+structure is the best recent direction — second-best in the series —
+but its execution left gaps: lead scenes were only 48 px tall (v5's
+were 68 px), the Capitol scene looked empty (small dome, big sky),
+and the midday mixed row carried ~18 px of dead space at the bottom
+of its text cards. The live #1 (990,625) advertises the same shape
+("31 dated stories, 12 regions, 13 drawn scenes, day timeline"), so
+v10 keeps v9's H9 structure and spends the page on the leads:
 
-  * 32 DATED stories (cut from v5's 40: the weakest 8 go — Bangladesh
-    ODI, NY food-agency threat, Barcelona blaze, BBC review, Kalshi
-    suit, Bassam Hassan, Jerusalem bread, Eisenkot bloc deals), 12
-    regions, 13 drawn scenes.
-  * Every story is numbered 1-32 IN TIMELINE ORDER and ticked on a
-    day-arc spine under the masthead: DAWN (Asia & the Pacific,
-    00:00-08:00 UTC) -> MIDDAY (Europe, Africa & the Middle East,
-    08:00-16:00 UTC) -> EVENING (the Americas, 16:00-24:00 UTC).
-  * Three bands, one per zone, each with its own colour (amber / blue /
-    violet): two large lead-style cards + a brief row (dawn, evening),
-    and a 5-column grid of pictured + text cards (midday).
-  * The pin map is GONE (v8's weakest element): replaced by a
-    DAY IN NUMBERS strip — 6 numbers, each with its label on the SAME
-    line, so no number can ever be orphaned. Lead 2's headline is now
-    "Warren Buffett dies at 96", one line, no orphan "96".
-  * Facts are v5's verified wording verbatim; only the geometry, the
-    numbering and the cuts change. Kyiv toll stays the BBC headline
-    figure (25 killed across Ukraine, 10 in Kyiv); the 1 Dec residence
-    strike (5 killed) is kept apart in the DATE CHECK footer line.
+  * Same 32 DATED stories, 12 regions, 13 drawn scenes, same verified
+    facts verbatim (stories.md unchanged apart from the version note).
+  * Lead cards grow 138 -> 154 px, lead scenes 48 -> 62 px (+29%),
+    with the Capitol and ledger scenes redrawn to FILL their frames
+    (bigger dome, steps and trees; bigger ledger pages, five coins)
+    and a bright focal glow in the train and quake scenes — stronger
+    light contrast so the eye lands on the 3 leads first, then the
+    timeline. Large cards get a 2 px zone-colour outline.
+  * The freed space comes from the midday rows (pic 102 -> 94, mixed
+    102 -> 92) and the spine (30 -> 24); the midday mixed-row dead
+    space shrinks 18 px -> 8 px.
+  * DAY IN NUMBERS strip keeps its one-line number+label cells and
+    gains thin cell separators, so it reads cleaner.
 
 Layout (y, cumulative, total 1024):
-  strip 12 | masthead 54 | spine 30 | dawn 259 | midday 371 |
-  evening 259 | numbers 19 | footer 20.
-  dawn/evening: header 16 + large 138 + gap 5 + brief 100.
-  midday: header 16 + pic 102 + gap 5 + mixed 102 + gap 5 +
+  strip 12 | masthead 54 | spine 24 | dawn 271 | midday 353 |
+  evening 271 | numbers 19 | footer 20.
+  dawn/evening: header 16 + large 154 + gap 5 + brief 96.
+  midday: header 16 + pic 94 + gap 5 + mixed 92 + gap 5 +
   txt 68 + gap 5 + txt 68.
 Every text block is measured and asserted to fit before it is drawn.
 """
@@ -145,6 +141,11 @@ def badge(d, text, x_right, y, color):
 def scene_train(w, h):
     im = Image.new("RGB", (w, h), (18, 32, 64))
     d = ImageDraw.Draw(im)
+    # glowing moon, top right — the light the eye lands on first
+    mx, my = w * 0.88, h * 0.20
+    d.ellipse([mx - 16, my - 16, mx + 16, my + 16], fill=(60, 70, 110))
+    d.ellipse([mx - 11, my - 11, mx + 11, my + 11], fill=(255, 244, 190))
+    d.ellipse([mx - 7, my - 7, mx + 7, my + 7], fill=(255, 252, 230))
     for sx, sy, r in [(12, 8, 1), (60, 5, 1), (110, 10, 1), (170, 6, 1), (230, 9, 1), (290, 5, 1)]:
         d.ellipse([sx, sy, sx + r + 1, sy + r + 1], fill=(255, 255, 220))
     d.polygon([(0, h - 18), (w * 0.25, h - 40), (w * 0.5, h - 26), (w * 0.75, h - 42), (w, h - 30), (w, h), (0, h)], fill=(38, 54, 86))
@@ -172,21 +173,23 @@ def scene_train(w, h):
 def scene_ledger(w, h):
     im = Image.new("RGB", (w, h), (238, 228, 200))
     d = ImageDraw.Draw(im)
-    # open ledger: two cream pages with red rules
-    d.polygon([(w * 0.06, h * 0.18), (w * 0.5, h * 0.10), (w * 0.5, h * 0.88), (w * 0.06, h * 0.96)], fill=(255, 252, 240))
-    d.polygon([(w * 0.5, h * 0.10), (w * 0.94, h * 0.18), (w * 0.94, h * 0.96), (w * 0.5, h * 0.88)], fill=(250, 244, 224))
-    d.line([w * 0.5, h * 0.10, w * 0.5, h * 0.88], fill=(120, 100, 70), width=2)
-    for i in range(4):
-        yy = h * (0.30 + i * 0.15)
-        d.line([w * 0.10, yy, w * 0.46, yy - 6], fill=(178, 34, 34), width=1)
-        d.line([w * 0.54, yy - 6, w * 0.90, yy], fill=(178, 34, 34), width=1)
-    # three gold coin discs on a baseline, big $
-    base = h * 0.92
-    for i, cx in enumerate([w * 0.30, w * 0.50, w * 0.70]):
-        cy = base - 10 - i * 2
-        d.ellipse([cx - 13, cy - 13, cx + 13, cy + 13], fill=(212, 175, 55), outline=(150, 110, 20), width=2)
-        d.ellipse([cx - 8, cy - 8, cx + 8, cy + 8], outline=(150, 110, 20), width=1)
-    d.text((w * 0.50 - 8, h * 0.30), "$", font=font("DejaVuSerif-Bold.ttf", 26), fill=(150, 110, 20))
+    # open ledger, pages filling the frame edge to edge
+    d.polygon([(w * 0.03, h * 0.12), (w * 0.5, h * 0.04), (w * 0.5, h * 0.96), (w * 0.03, h * 0.98)], fill=(255, 252, 240))
+    d.polygon([(w * 0.5, h * 0.04), (w * 0.97, h * 0.12), (w * 0.97, h * 0.98), (w * 0.5, h * 0.96)], fill=(250, 244, 224))
+    # spine runs the full height; the $ sits on the right page, clear of it
+    d.line([w * 0.5, h * 0.04, w * 0.5, h * 0.96], fill=(120, 100, 70), width=2)
+    for i in range(5):
+        yy = h * (0.24 + i * 0.13)
+        d.line([w * 0.07, yy, w * 0.46, yy - 6], fill=(178, 34, 34), width=1)
+        d.line([w * 0.54, yy - 6, w * 0.93, yy], fill=(178, 34, 34), width=1)
+    # big $ at the top of the right page, in the coin-free gap
+    d.text((w * 0.72 - 10, h * 0.05), "$", font=font("DejaVuSerif-Bold.ttf", 34), fill=(150, 110, 20))
+    # four gold coin discs along the bottom
+    base = h * 0.94
+    for i, cx in enumerate([w * 0.13, w * 0.31, w * 0.66, w * 0.87]):
+        cy = base - 12 - (i % 2) * 4
+        d.ellipse([cx - 15, cy - 15, cx + 15, cy + 15], fill=(212, 175, 55), outline=(150, 110, 20), width=2)
+        d.ellipse([cx - 9, cy - 9, cx + 9, cy + 9], outline=(150, 110, 20), width=1)
     return im
 
 
@@ -202,10 +205,10 @@ def scene_quake(w, h):
     d.polygon([(w * 0.08, h * 0.62), (w * 0.22, h * 0.30), (w * 0.38, h * 0.62)], fill=(24, 24, 28))
     d.ellipse([w * 0.20, h * 0.18, w * 0.26, h * 0.26], fill=(200, 200, 200))
     d.ellipse([w * 0.23, h * 0.12, w * 0.28, h * 0.20], fill=(220, 220, 220))
-    # warning triangle
-    tx, ty = w * 0.72, h * 0.18
-    d.polygon([(tx, ty), (tx + 34, ty + 30), (tx - 34, ty + 30)], fill=(240, 200, 40), outline=(120, 80, 0), width=2)
-    d.text((tx - 4, ty + 8), "!", font=font("DejaVuSans-Bold.ttf", 18), fill=(20, 20, 20))
+    # warning triangle — big and bright, the focal point
+    tx, ty = w * 0.70, h * 0.10
+    d.polygon([(tx, ty), (tx + 46, ty + 40), (tx - 46, ty + 40)], fill=(240, 200, 40), outline=(120, 80, 0), width=2)
+    d.text((tx - 5, ty + 12), "!", font=font("DejaVuSans-Bold.ttf", 22), fill=(20, 20, 20))
     # seismograph zigzag
     pts = [(w * 0.55, h * 0.86)]
     import random as _r
@@ -297,22 +300,31 @@ def scene_film(w, h):
 def scene_capitol(w, h):
     im = Image.new("RGB", (w, h), (135, 178, 214))
     d = ImageDraw.Draw(im)
-    d.rectangle([0, h * 0.72, w, h], fill=(86, 140, 80))
-    # dome
+    # lawn fills the lower half; sky is only the top quarter now
+    d.rectangle([0, h * 0.62, w, h], fill=(86, 140, 80))
+    # wide steps up to the building
+    d.rectangle([w * 0.30, h * 0.82, w * 0.70, h * 0.88], fill=(210, 210, 205))
+    d.rectangle([w * 0.26, h * 0.88, w * 0.74, h * 0.94], fill=(195, 195, 190))
+    d.rectangle([w * 0.22, h * 0.94, w * 0.78, h], fill=(180, 180, 175))
+    # dome — big, filling the frame width
     cx = w * 0.5
-    d.rectangle([cx - 34, h * 0.42, cx + 34, h * 0.74], fill=(245, 245, 240))
-    d.pieslice([cx - 34, h * 0.10, cx + 34, h * 0.52], 180, 360, fill=(250, 250, 245))
-    d.rectangle([cx - 3, h * 0.04, cx + 3, h * 0.12], fill=(245, 245, 240))
-    d.ellipse([cx - 5, h * 0.00, cx + 5, h * 0.07], fill=(200, 170, 60))
-    for i in range(5):
-        x0 = cx - 28 + i * 12
-        d.rectangle([x0, h * 0.50, x0 + 6, h * 0.72], fill=(200, 200, 195))
-    # wings
-    d.rectangle([w * 0.06, h * 0.58, cx - 36, h * 0.74], fill=(240, 240, 235))
-    d.rectangle([cx + 36, h * 0.58, w * 0.94, h * 0.74], fill=(240, 240, 235))
-    # flag
-    d.line([w * 0.10, h * 0.30, w * 0.10, h * 0.58], fill=(60, 60, 60), width=2)
-    d.polygon([(w * 0.10, h * 0.30), (w * 0.10 + 18, h * 0.33), (w * 0.10, h * 0.37)], fill=(178, 34, 34))
+    d.rectangle([cx - 46, h * 0.36, cx + 46, h * 0.64], fill=(245, 245, 240))
+    d.pieslice([cx - 46, h * 0.02, cx + 46, h * 0.48], 180, 360, fill=(250, 250, 245))
+    d.rectangle([cx - 4, h * 0.00, cx + 4, h * 0.06], fill=(245, 245, 240))
+    d.ellipse([cx - 6, h * 0.00, cx + 6, h * 0.05], fill=(200, 170, 60))
+    for i in range(7):
+        x0 = cx - 40 + i * 12
+        d.rectangle([x0, h * 0.44, x0 + 7, h * 0.62], fill=(200, 200, 195))
+    # wings, wide
+    d.rectangle([w * 0.03, h * 0.50, cx - 48, h * 0.64], fill=(240, 240, 235))
+    d.rectangle([cx + 48, h * 0.50, w * 0.97, h * 0.64], fill=(240, 240, 235))
+    # flanking trees
+    for tx in (w * 0.10, w * 0.90):
+        d.line([tx, h * 0.62, tx, h * 0.44], fill=(60, 70, 40), width=3)
+        d.ellipse([tx - 12, h * 0.30, tx + 12, h * 0.48], fill=(52, 110, 60))
+    # flag, tall
+    d.line([w * 0.06, h * 0.22, w * 0.06, h * 0.50], fill=(60, 60, 60), width=2)
+    d.polygon([(w * 0.06, h * 0.22), (w * 0.06 + 22, h * 0.26), (w * 0.06, h * 0.30)], fill=(178, 34, 34))
     return im
 
 def scene_parliament(w, h):
@@ -625,13 +637,20 @@ def header_line(d, item, x, y, width):
     return y + 11
 
 
-def draw_large(d, im, item, x, y, w, h):
-    """Large lead-style card: 48 px scene, 20 pt one-line headline."""
-    d.rectangle([x, y, x + w - 1, y + h - 1], fill=CARD, outline=BORDER)
-    scene_h = 48
+def draw_large(d, im, item, x, y, w, h, scene_h=62):
+    """Large lead-style card: 62 px scene, 20 pt one-line headline.
+
+    Leads get a 2 px zone-colour outline (not the grey card border) so
+    the eye lands on them first; story 1 also carries a TOP STORY tag.
+    """
+    d.rectangle([x, y, x + w - 1, y + h - 1], fill=CARD, outline=ZONES[item["zone"]], width=2)
     im.paste(item["scene"](w - 2, scene_h), (x + 1, y + 1))
     cy = y + 1 + scene_h + 4
     cy = header_line(d, item, x + 6, cy, w - 12)
+    if item["num"] == 1:
+        tag = "TOP STORY"
+        tw = d.textlength(tag, font=F_LEAD_WHY)
+        d.text((x + w - 6 - tw, cy - 11), tag, font=F_LEAD_WHY, fill=RED)
     hl = fit_lines(d, item["headline"], F_LEAD_HL, w - 12, 1,
                    "large %d headline" % item["num"])
     cy = draw_lines(d, hl, F_LEAD_HL, x + 6, cy + 1, 21)
@@ -701,7 +720,7 @@ def section_header(d, y, zone, left, right):
 
 
 def draw_spine(d, y):
-    """Day-arc spine: zone labels, three coloured segments, 32 numbered dots."""
+    """Day-arc spine: zone labels, three coloured segments, 32 numbered dots (24 px)."""
     for zone, (x0, x1) in (("D", (MARGIN, 296)), ("M", (296, 728)), ("E", (728, W - MARGIN))):
         name, region, span = ZONE_NAMES[zone]
         label = "%s \u2014 %s \u00b7 %s" % (name, region, span)
@@ -712,15 +731,15 @@ def draw_spine(d, y):
             lx = (x0 + x1 - d.textlength(label, font=F_ZONE)) / 2
         else:
             lx = x1 - d.textlength(label, font=F_ZONE)
-        d.text((lx, y + 2), label, font=F_ZONE, fill=ZONES[zone])
-        d.rectangle([x0, y + 20, x1, y + 23], fill=ZONES[zone])
+        d.text((lx, y + 1), label, font=F_ZONE, fill=ZONES[zone])
+        d.rectangle([x0, y + 17, x1, y + 20], fill=ZONES[zone])
     for i, cx in enumerate(SPINE_DOTS):
         num = i + 1
         zone = "D" if num <= 6 else ("M" if num <= 26 else "E")
-        d.ellipse([cx - 6, y + 15, cx + 6, y + 27], fill=ZONES[zone], outline=(255, 255, 255), width=1)
+        d.ellipse([cx - 6, y + 12, cx + 6, y + 24], fill=ZONES[zone], outline=(255, 255, 255), width=1)
         tw = d.textlength(str(num), font=F_SPINE)
-        d.text((cx - tw / 2, y + 17), str(num), font=F_SPINE, fill=(255, 255, 255))
-    return y + 30
+        d.text((cx - tw / 2, y + 14), str(num), font=F_SPINE, fill=(255, 255, 255))
+    return y + 24
 
 
 def build():
@@ -747,41 +766,41 @@ def build():
     d.text(((W - sw) / 2, y + 40), sub, font=F_SUB, fill=RED)
     y += 54
 
-    # Day-arc spine: 30
+    # Day-arc spine: 24
     y = draw_spine(d, y)
 
-    # DAWN band: header 16 + large 138 + gap 5 + brief 100 = 259
+    # DAWN band: header 16 + large 154 + gap 5 + brief 96 = 271
     y = section_header(d, y, "D", "DAWN \u00b7 ASIA & THE PACIFIC \u2014 00:00\u201308:00 UTC", "STORIES 1\u20136")
     large_xs, large_ws = col_xs(W - 2 * MARGIN, 2, 8)
     for item, lx, lw in zip(LARGE[0:2], large_xs, large_ws):
         assert item["zone"] == "D"
-        draw_large(d, im, item, MARGIN + lx, y, lw, 138)
-    y += 138 + 5
+        draw_large(d, im, item, MARGIN + lx, y, lw, 154)
+    y += 154 + 5
     brief_xs, brief_ws = col_xs(W - 2 * MARGIN, 4, GAP)
     dawn_briefs = [("pic", PIC[0]), ("pic", PIC[1]), ("txt", TXT[0]), ("txt", TXT[1])]
     for (kind, b), bx, bw in zip(dawn_briefs, brief_xs, brief_ws):
         assert b["zone"] == "D"
         if kind == "pic":
-            draw_brief_pic(d, im, b, MARGIN + bx, y, bw, 100)
+            draw_brief_pic(d, im, b, MARGIN + bx, y, bw, 96, scene_h=27)
         else:
-            draw_brief_txt(d, b, MARGIN + bx, y, bw, 100)
-    y += 100
+            draw_brief_txt(d, b, MARGIN + bx, y, bw, 96)
+    y += 96
 
-    # MIDDAY band: header 16 + pic 102 + gap 5 + mixed 102 + gap 5 + txt 68 + gap 5 + txt 68 = 371
+    # MIDDAY band: header 16 + pic 94 + gap 5 + mixed 92 + gap 5 + txt 68 + gap 5 + txt 68 = 353
     y = section_header(d, y, "M", "MIDDAY \u00b7 EUROPE \u00b7 AFRICA \u00b7 THE MIDDLE EAST \u2014 08:00\u201316:00 UTC", "STORIES 7\u201326")
     grid_xs, grid_ws = col_xs(W - 2 * MARGIN, 5, GAP)
     for b, gx, gw in zip(PIC[2:7], grid_xs, grid_ws):
         assert b["zone"] == "M"
-        draw_brief_pic(d, im, b, MARGIN + gx, y, gw, 102)
-    y += 102 + 5
+        draw_brief_pic(d, im, b, MARGIN + gx, y, gw, 94, scene_h=25)
+    y += 94 + 5
     mixed = [("pic", PIC[7])] + [("txt", t) for t in TXT[2:6]]
     for (kind, b), gx, gw in zip(mixed, grid_xs, grid_ws):
         assert b["zone"] == "M"
         if kind == "pic":
-            draw_brief_pic(d, im, b, MARGIN + gx, y, gw, 102)
+            draw_brief_pic(d, im, b, MARGIN + gx, y, gw, 92, scene_h=23)
         else:
-            draw_brief_txt(d, b, MARGIN + gx, y, gw, 102)
-    y += 102 + 5
+            draw_brief_txt(d, b, MARGIN + gx, y, gw, 92)
+    y += 92 + 5
     for b, gx, gw in zip(TXT[6:11], grid_xs, grid_ws):
         assert b["zone"] == "M"
         draw_brief_txt(d, b, MARGIN + gx, y, gw, 68, compact=True)
@@ -791,22 +810,23 @@ def build():
         draw_brief_txt(d, b, MARGIN + gx, y, gw, 68, compact=True)
     y += 68
 
-    # EVENING band: header 16 + large 138 + gap 5 + brief 100 = 259
+    # EVENING band: header 16 + large 154 + gap 5 + brief 96 = 271
     y = section_header(d, y, "E", "EVENING \u00b7 THE AMERICAS \u2014 16:00\u201324:00 UTC", "STORIES 27\u201332")
     for item, lx, lw in zip(LARGE[2:4], large_xs, large_ws):
         assert item["zone"] == "E"
-        draw_large(d, im, item, MARGIN + lx, y, lw, 138)
-    y += 138 + 5
+        draw_large(d, im, item, MARGIN + lx, y, lw, 154)
+    y += 154 + 5
     eve_briefs = [("pic", PIC[8]), ("txt", TXT[16]), ("txt", TXT[17]), ("txt", TXT[18])]
     for (kind, b), bx, bw in zip(eve_briefs, brief_xs, brief_ws):
         assert b["zone"] == "E"
         if kind == "pic":
-            draw_brief_pic(d, im, b, MARGIN + bx, y, bw, 100)
+            draw_brief_pic(d, im, b, MARGIN + bx, y, bw, 96, scene_h=27)
         else:
-            draw_brief_txt(d, b, MARGIN + bx, y, bw, 100)
-    y += 100
+            draw_brief_txt(d, b, MARGIN + bx, y, bw, 96)
+    y += 96
 
-    # DAY IN NUMBERS strip: 19 (number + label on ONE line per cell)
+    # DAY IN NUMBERS strip: 19 (number + label on ONE line per cell,
+    # thin separators between cells so it reads cleaner)
     d.rectangle([0, y, W, y + 19], fill=NAVY)
     cell_w = W // 6
     for i, (num, label) in enumerate(NUMBERS):
@@ -815,6 +835,8 @@ def build():
         cx = i * cell_w + (cell_w - total) / 2
         d.text((cx, y + 3), num, font=F_NUM_N, fill=GOLD)
         d.text((cx + d.textlength(num, font=F_NUM_N) + 4, y + 6), label, font=F_NUM_L, fill=(255, 255, 255))
+        if i:
+            d.line([i * cell_w, y + 4, i * cell_w, y + 15], fill=(90, 105, 135), width=1)
     y += 19
 
     # Footer: 20 (two 9 pt lines)

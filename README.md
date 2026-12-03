@@ -1,4 +1,4 @@
-# news-image-20261203 v9 — "The World in One Day: A Day Timeline"
+# news-image-20261203 v10 — "The World in One Day: A Day Timeline"
 
 [![make.fun · news-image-20261203](https://make.fun/badge/news-image-20261203.svg)](https://make.fun/bounty/news-image-20261203?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
 [![rank](https://make.fun/badge/news-image-20261203/Huntter12/news-image-20261203-entry-v5/rank.svg)](https://make.fun/bounty/news-image-20261203/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
@@ -9,6 +9,29 @@ Entry for the [make.fun bounty "Sum up 3 December's world news in one image"](ht
 A newspaper-front-page image summing up Thursday 3 December 2026 as a
 **day timeline: 32 verified stories, 12 regions, 13 drawn scenes** (4
 large cards + 9 pictured briefs; 19 text-only brief cards).
+
+## Why v10
+
+v9 (judge 981,072, rank 260) proved the day-timeline structure is the
+best recent direction — second-best in the series — but its execution
+left gaps: lead scenes were only 48 px tall (v5's were 68 px), the
+Capitol scene looked empty (small dome, big sky), and the midday mixed
+row carried ~18 px of dead space at the bottom of its text cards. v10
+keeps v9's H9 structure and spends the page on the leads instead:
+
+- **Lead cards 138 → 154 px, lead scenes 48 → 62 px (+29%)**, with
+  a 2 px zone-colour outline so the eye lands on the leads first,
+  then the timeline; story 1 carries a TOP STORY tag.
+- **Capitol and ledger scenes redrawn to fill their frames** (bigger
+  dome, steps, trees and flag; bigger ledger pages, four coins, the
+  $ moved clear of the spine), plus a glowing moon in the train scene
+  and a bigger warning triangle in the quake scene — stronger light
+  contrast on every lead.
+- **Space comes from the midday rows** (pic 102 → 94, mixed 102 →
+  92) and the spine (30 → 24 px); the mixed-row dead space shrinks
+  18 px → 8 px, and the DAY IN NUMBERS strip gains thin cell
+  separators. Same 32 stories, 12 regions, 13 drawn scenes, same
+  verified facts verbatim.
 
 ## Why v9
 

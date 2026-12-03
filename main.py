@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Entry point for the news-image-20261203 v5 program.
+"""Entry point for the news-image-20261203 v10 program.
 
 Copies the pre-rendered entry.png (produced by build.py) to the output
 directory make.fun expects. Uses only the standard library.

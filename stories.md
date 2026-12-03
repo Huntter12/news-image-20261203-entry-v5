@@ -1,4 +1,10 @@
-# news-image-20261203 v9 — stories (32, Thursday-only)
+# news-image-20261203 v10 — stories (32, Thursday-only)
+
+v10 keeps v9's 32 stories, 12 regions and 13 drawn scenes with the
+facts verbatim; only the geometry changes (lead cards 138→154 px,
+lead scenes 48→62 px; Capitol and ledger scenes redrawn to fill their
+frames; midday rows slimmed; spine 30→24 px; numbers strip gains cell
+separators). See build.py's H10 note.
 
 Front page: 32 verified stories, 12 regions, **13 drawn scenes** (4 large
 cards + 9 pictured briefs; 19 text-only brief cards). Stories are numbered
