@@ -1,4 +1,4 @@
-# news-image-20261203 v9 — stories (32, Thursday-only)
+# news-image-20261203 v11 — stories (32, Thursday-only)
 
 Front page: 32 verified stories, 12 regions, **13 drawn scenes** (4 large
 cards + 9 pictured briefs; 19 text-only brief cards). Stories are numbered
@@ -164,10 +164,12 @@ NORTH AMERICA 5 (Omaha, Washington x3, California) · PACIFIC 1
    behind, two flags.
 2. ALEUTIANS — dark sea, three wave arcs, island silhouette, yellow
    warning triangle, seismograph zigzag.
-27. OMAHA — open ledger with red-ruled columns, three gold coin discs,
-   a large "$".
-28. WASHINGTON — white Capitol dome on a green lawn, flag.
-3. NEW DELHI — sandstone parliament with central dome and columns.
+27. OMAHA — open ledger with red-ruled columns, four gold coin discs,
+   a large "$" on the right page (v10 redraw, kept in v11).
+28. WASHINGTON — white Capitol dome on a green lawn, wide wings and
+   steps, flanking trees, tall flag (v10 redraw, kept in v11).
+3. NEW DELHI — sandstone parliament with central dome and columns,
+   pale blue sky, tricolour flag.
 4. INDIA — green cricket pitch, white stumps, bat and red ball.
 7. MAURITANIA — capsized hull in teal waves, orange life ring.
 8. KYIV — dusk skyline, three drone silhouettes, orange flames and

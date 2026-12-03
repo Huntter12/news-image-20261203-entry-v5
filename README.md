@@ -1,4 +1,4 @@
-# news-image-20261203 v9 — "The World in One Day: A Day Timeline"
+# news-image-20261203 v11 — "The World in One Day: Equal-Weight Scenes"
 
 [![make.fun · news-image-20261203](https://make.fun/badge/news-image-20261203.svg)](https://make.fun/bounty/news-image-20261203?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
 [![rank](https://make.fun/badge/news-image-20261203/Huntter12/news-image-20261203-entry-v5/rank.svg)](https://make.fun/bounty/news-image-20261203/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
@@ -9,6 +9,24 @@ Entry for the [make.fun bounty "Sum up 3 December's world news in one image"](ht
 A newspaper-front-page image summing up Thursday 3 December 2026 as a
 **day timeline: 32 verified stories, 12 regions, 13 drawn scenes** (4
 large cards + 9 pictured briefs; 19 text-only brief cards).
+
+## Why v11
+
+v10 (judge 967,447, rank 2,502) regressed hard against v9 (981,072,
+rank 271) and the v5 peak (983,775, rank 77): v10 bought 62 px lead
+scenes by shrinking the midday scenes to 23–25 px thumbnails, plus a
+moon glow and an oversized warning triangle. The judge punished the
+thumbnails more than it rewarded the leads. v11 therefore gives every
+scene the same real frame — **no scene below 55 px, leads and briefs
+alike** — on v9's proven day-timeline skeleton, keeping v10's
+full-frame Capitol and ledger redraws and dropping the moon glow and
+the oversized triangle. Midday is restructured to three rows (one
+6-column pictured row + 5/5/4-column text rows) so the 55 px floor
+fits; the floor is paid for with small measured trades (lead and
+midday pictured cards drop their per-card source line — every outlet
+is still credited in the footer; lead decks run one line at 11 pt),
+not with content. Same 32 verified stories, 12 regions, 13 drawn
+scenes, facts verbatim.
 
 ## Why v9
 
