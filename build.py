@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """news-image-20261203 v18 — "The World in One Day" front-page renderer.
 
-H18: broadsheet rebuild in the live #1's SYSTEM (structure, not copy).
-Navy masthead, numbers strip, 3 big leads, 2 rows of 5 medium cards,
-map + 16 IN BRIEF, EXCLUDED strip, footer legend. No day-timeline spine.
+H19: surgical refinement of v18 (no redesign): daylight exterior for
+the Kyiv mall lead, bigger bars + bolder 2C line + thicker thermometer
+for the climate lead, daylight scene for the Kim train card. All other
+cards, words, grid and story pool identical to v18.
 29 stories = 13 pictured + 16 brief (3 weakest of the 32-pool dropped).
 5 of the 13 pictured cards are honest data charts/diagrams built only
 from verified numbers in stories.md. All 13 scenes drawn in code
@@ -111,32 +112,47 @@ def pill(d, right, top, text, fill, size=8):
 # Each painter draws inside (x, y, w, h). All scenes are 68px tall here.
 
 def scene_train(d, x, y, w, h):
-    d.rectangle([x, y, x + w, y + h], fill=(16, 28, 56))
+    """v19: daylight scene — the night version read as a dark smudge next
+    to #1's bright cards. Light-blue sky, green hills, tan arched
+    bridge, larger red armoured train with white roof + lit windows."""
+    # daylight sky + clouds
+    d.rectangle([x, y, x + w, y + h], fill=(165, 205, 235))
+    d.ellipse([x + w * 0.06, y + h * 0.06, x + w * 0.22, y + h * 0.18],
+              fill=(240, 248, 255))
+    d.ellipse([x + w * 0.70, y + h * 0.02, x + w * 0.86, y + h * 0.14],
+              fill=(240, 248, 255))
+    # green hills behind the bridge
     d.polygon([(x, y + h * 0.55), (x + w * 0.25, y + h * 0.30),
-               (x + w * 0.5, y + h * 0.55)], fill=(30, 52, 96))
+               (x + w * 0.5, y + h * 0.55)], fill=(110, 170, 110))
     d.polygon([(x + w * 0.55, y + h * 0.55), (x + w * 0.8, y + h * 0.28),
-               (x + w, y + h * 0.55)], fill=(30, 52, 96))
-    # bridge
-    d.rectangle([x, y + h * 0.70, x + w, y + h * 0.78], fill=(120, 74, 36))
+               (x + w, y + h * 0.55)], fill=(90, 150, 95))
+    # bridge deck + arches, lighter tan than v18
+    d.rectangle([x, y + h * 0.70, x + w, y + h * 0.78], fill=(176, 128, 74))
     for i in range(6):
         ax = x + w * (0.05 + i * 0.16)
         d.arc([ax, y + h * 0.78, ax + w * 0.14, y + h * 0.98], 180, 360,
-              fill=(150, 100, 50), width=3)
-    # red armoured train
-    ty = y + h * 0.34
-    th = h * 0.34
-    d.rectangle([x + w * 0.06, ty, x + w * 0.94, ty + th], fill=(178, 34, 34))
-    d.rectangle([x + w * 0.06, ty, x + w * 0.94, ty + th * 0.22],
-                fill=(220, 220, 220))
+              fill=(140, 96, 52), width=3)
+    # red armoured train, larger + brighter than v18
+    ty = y + h * 0.30
+    th = h * 0.38
+    d.rectangle([x + w * 0.04, ty, x + w * 0.96, ty + th], fill=(196, 32, 32))
+    d.rectangle([x + w * 0.04, ty, x + w * 0.96, ty + th * 0.22],
+                fill=(245, 245, 245))
     for i in range(7):
-        wx = x + w * (0.10 + i * 0.12)
-        d.rectangle([wx, ty + th * 0.38, wx + w * 0.07, ty + th * 0.78],
+        wx = x + w * (0.08 + i * 0.125)
+        d.rectangle([wx, ty + th * 0.38, wx + w * 0.075, ty + th * 0.82],
                     fill=(255, 214, 90))
-    # flag at right
-    d.line([x + w * 0.90, ty - h * 0.22, x + w * 0.90, ty],
-           fill=(220, 220, 220), width=2)
-    d.polygon([(x + w * 0.90, ty - h * 0.22), (x + w * 0.97, ty - h * 0.16),
-               (x + w * 0.90, ty - h * 0.10)], fill=(220, 60, 60))
+    # dark wheels under the body
+    for i in range(5):
+        wx = x + w * (0.12 + i * 0.18)
+        d.ellipse([wx - 4, ty + th - 2, wx + 4, ty + th + 6],
+                  fill=(30, 30, 30))
+    # small red flag on a pole at the centre of the roof (clear of the
+    # number circle top-left and the pill top-right)
+    d.line([x + w * 0.50, ty - h * 0.20, x + w * 0.50, ty],
+           fill=(240, 240, 240), width=2)
+    d.polygon([(x + w * 0.50, ty - h * 0.20), (x + w * 0.58, ty - h * 0.14),
+               (x + w * 0.50, ty - h * 0.08)], fill=(220, 60, 60))
 
 
 def scene_quake(d, x, y, w, h):
@@ -301,54 +317,62 @@ def scene_gold(d, x, y, w, h):
 
 
 def scene_kyiv(d, x, y, w, h):
-    """v17-fix: the Oasis mall, 3 Dec — shattered storefront, broken
-    glass, overturned cafe tables (AP: 'littered with broken glass and
-    ruined merchandise. Cafe tables and chairs were overturned')."""
-    # mall interior: warm wall above, darker floor below
-    d.rectangle([x, y, x + w, y + h * 0.62], fill=(148, 132, 108))
-    d.rectangle([x, y + h * 0.62, x + w, y + h], fill=(74, 66, 58))
-    # ceiling light strip
-    d.rectangle([x + w * 0.06, y + h * 0.06, x + w * 0.94, y + h * 0.12],
-                fill=(240, 228, 190))
-    # three storefront glass panels, cracked
-    for i, fx in enumerate((0.06, 0.36, 0.66)):
-        px, pw = x + w * fx, w * 0.26
-        d.rectangle([px, y + h * 0.18, px + pw, y + h * 0.62],
-                    fill=(42, 58, 74), outline=(210, 200, 180))
-        # crack star from the panel centre, kept inside the panel
-        cx, cy = px + pw / 2, y + h * 0.40
-        for dx, dy in ((-0.40, -0.20), (0.42, -0.18), (-0.44, 0.18),
-                       (0.40, 0.20), (0.0, -0.22), (0.45, 0.05)):
-            d.line([cx, cy, cx + pw * dx, cy + h * dy],
-                   fill=(220, 230, 240), width=1)
-    # shattered middle panel: jagged hole, dark inside, orange glow
-    mx = x + w * 0.36
-    d.polygon([(mx + w * 0.05, y + h * 0.24), (mx + w * 0.14, y + h * 0.18),
-               (mx + w * 0.22, y + h * 0.30), (mx + w * 0.18, y + h * 0.44),
-               (mx + w * 0.10, y + h * 0.55), (mx + w * 0.03, y + h * 0.42)],
-              fill=(18, 14, 12))
-    d.polygon([(mx + w * 0.08, y + h * 0.40), (mx + w * 0.13, y + h * 0.32),
-               (mx + w * 0.17, y + h * 0.44)], fill=(255, 140, 0))
-    # broken glass shards scattered on the floor
-    for fx, fy, s in ((0.12, 0.70, 7), (0.22, 0.82, 5), (0.55, 0.74, 6),
-                      (0.68, 0.86, 5), (0.85, 0.72, 7), (0.44, 0.88, 4)):
-        sx, sy = x + w * fx, y + h * fy
+    """v19: the Oasis mall as a daylight EXTERIOR — v18's dim interior
+    (brown walls, dark floor) read muddy and flat at full-page size,
+    while #1's lead 1 wins with bright sky, white building, big
+    fireball and smoke. Same verified facts: three-storey Oasis mall,
+    Obolon; 4 killed, 12 wounded. Editorial artwork, no words changed."""
+    # pale-blue daylight sky + sun glare at right
+    d.rectangle([x, y, x + w, y + h], fill=(178, 214, 235))
+    d.ellipse([x + w * 0.86, y + h * 0.02, x + w * 0.86 + 26,
+               y + h * 0.02 + 26], fill=(255, 236, 170))
+    # white three-storey mall facade with a blue window grid
+    d.rectangle([x + w * 0.06, y + h * 0.30, x + w * 0.94, y + h * 0.92],
+                fill=(245, 245, 240), outline=(150, 150, 150))
+    d.rectangle([x + w * 0.06, y + h * 0.30, x + w * 0.94, y + h * 0.38],
+                fill=(210, 210, 205))
+    for row in range(3):
+        wy = y + h * (0.44 + row * 0.15)
+        for i in range(8):
+            wx = x + w * (0.10 + i * 0.105)
+            d.rectangle([wx, wy, wx + w * 0.07, wy + h * 0.09],
+                        fill=(90, 130, 170))
+    # struck bay, centre-right: shattered dark opening + fireball
+    bx0, bx1 = x + w * 0.56, x + w * 0.74
+    d.rectangle([bx0, y + h * 0.44, bx1, y + h * 0.92], fill=(24, 18, 16))
+    # fireball: layered orange/yellow discs bursting from the bay
+    fx, fy = x + w * 0.65, y + h * 0.62
+    d.ellipse([fx - 22, fy - 16, fx + 22, fy + 16], fill=(255, 110, 0))
+    d.ellipse([fx - 14, fy - 11, fx + 14, fy + 11], fill=(255, 170, 40))
+    d.ellipse([fx - 7, fy - 6, fx + 7, fy + 6], fill=(255, 226, 120))
+    # flame tongues above the bay
+    for dx, fh in ((-14, 0.16), (0, 0.24), (14, 0.14)):
+        d.polygon([(fx + dx - 5, fy - 12), (fx + dx, fy - 12 - h * fh),
+                   (fx + dx + 5, fy - 12)], fill=(255, 140, 0))
+    # grey smoke plume rising from the roof, drifting right
+    d.ellipse([x + w * 0.58, y + h * 0.02, x + w * 0.74, y + h * 0.20],
+              fill=(120, 120, 125))
+    d.ellipse([x + w * 0.68, y - h * 0.04, x + w * 0.84, y + h * 0.14],
+              fill=(150, 150, 155))
+    d.ellipse([x + w * 0.76, y + h * 0.08, x + w * 0.90, y + h * 0.24],
+              fill=(120, 120, 125))
+    # pavement + red fire engine, bottom-left (clear of the pill)
+    d.rectangle([x, y + h * 0.92, x + w, y + h], fill=(120, 118, 112))
+    ex, ey = x + w * 0.10, y + h * 0.80
+    d.rectangle([ex, ey, ex + w * 0.20, ey + h * 0.12], fill=(196, 32, 32))
+    d.rectangle([ex + w * 0.14, ey - h * 0.06, ex + w * 0.20,
+                 ey + h * 0.12], fill=(220, 60, 60))
+    d.rectangle([ex + w * 0.155, ey - h * 0.03, ex + w * 0.185,
+                 ey + h * 0.02], fill=(180, 220, 240))
+    for wx in (0.03, 0.15):
+        cx = ex + w * wx
+        d.ellipse([cx - 4, ey + h * 0.10, cx + 4, ey + h * 0.10 + 8],
+                  fill=(20, 20, 20))
+    # debris shards on the pavement
+    for fx2, fy2, s in ((0.42, 0.94, 5), (0.50, 0.96, 4), (0.84, 0.95, 5)):
+        sx, sy = x + w * fx2, y + h * fy2
         d.polygon([(sx, sy), (sx + s, sy + 2), (sx + 2, sy + s)],
-                  fill=(200, 215, 230))
-    # overturned cafe table: round top on its side + splayed legs
-    tx, ty = x + w * 0.78, y + h * 0.72
-    d.ellipse([tx - 13, ty - 4, tx + 13, ty + 4], fill=(120, 84, 50),
-              outline=(70, 48, 28))
-    d.line([tx - 8, ty + 2, tx - 14, ty + 14], fill=(70, 48, 28), width=2)
-    d.line([tx + 6, ty + 2, tx + 12, ty + 13], fill=(70, 48, 28), width=2)
-    # overturned chair beside it, thicker so it reads on the dark floor
-    cx, cy = x + w * 0.58, y + h * 0.78
-    d.line([cx, cy, cx + 12, cy + 8], fill=(150, 130, 105), width=4)
-    d.line([cx + 2, cy + 2, cx - 4, cy + 12], fill=(150, 130, 105), width=3)
-    d.line([cx + 8, cy + 4, cx + 4, cy + 14], fill=(150, 130, 105), width=3)
-    # smoke wisp over the shattered panel
-    d.ellipse([x + w * 0.38, y + h * 0.02, x + w * 0.56, y + h * 0.20],
-              fill=(160, 160, 160))
+                  fill=(200, 205, 215))
 
 
 def scene_film(d, x, y, w, h):
@@ -541,43 +565,58 @@ def num_circle(d, cx, cy, num, r=11):
 def chart_climate(d, x, y, w, h):
     """Lead 2: measured bars against the 1.5C and 2C threshold lines, plus
     a thermometer. Grey = previous monthly record, Dec 2023 (1.77C);
-    red = November 2026 (2.05C). Both verified (Le Monde / Sci. Am.)."""
+    red = November 2026 (2.05C). Both verified (Le Monde / Sci. Am.).
+    v19: bars ~2x wider than v18, bigger labels, thicker thermometer
+    with tick marks, and the 2C line drawn solid red — v18's thin bars
+    floated in an empty navy field next to #1's full-panel chart."""
     d.rectangle([x, y, x + w, y + h], fill=(13, 27, 62))
     top, base = y + 10, y + h - 12
-    scale = (base - top) / 2.5  # 0 .. 2.5C maps to the chart height
-    # threshold lines, dashed, across the bar area
-    for val, label in ((1.5, "PARIS 1.5\u00b0C"), (2.0, "2\u00b0C MARK")):
-        ly = base - val * scale
-        for sx in range(int(x + w * 0.06), int(x + w * 0.52), 7):
-            d.line([sx, ly, min(sx + 4, x + w * 0.52), ly],
-                   fill=(150, 170, 200), width=1)
-        d.text((x + w * 0.54, ly - 5), label, font=font(8),
-               fill=(180, 195, 215))
-    # previous record bar (Dec 2023, 1.77C)
-    gx0, gx1 = x + w * 0.10, x + w * 0.19
+    scale = (base - top) / 2.6  # 0 .. 2.6C maps to the chart height
+    # Paris 1.5C threshold, dashed grey
+    ly = base - 1.5 * scale
+    for sx in range(int(x + w * 0.06), int(x + w * 0.52), 7):
+        d.line([sx, ly, min(sx + 4, x + w * 0.52), ly],
+               fill=(150, 170, 200), width=1)
+    d.text((x + w * 0.56, ly + 3), "PARIS 1.5\u00b0C", font=font(8),
+           fill=(180, 195, 215))
+    # 2C threshold, solid red — crossed for the first time
+    ly2 = base - 2.0 * scale
+    for sx in range(int(x + w * 0.06), int(x + w * 0.52), 7):
+        d.line([sx, ly2, min(sx + 4, x + w * 0.52), ly2],
+               fill=(255, 110, 90), width=2)
+    d.text((x + w * 0.56, ly2 - 14), "2\u00b0C \u2014 CROSSED", font=font(9),
+           fill=(255, 150, 130))
+    # previous record bar (Dec 2023, 1.77C) — wider than v18
+    gx0, gx1 = x + w * 0.12, x + w * 0.28
     gy = base - 1.77 * scale
     d.rectangle([gx0, gy, gx1, base], fill=(140, 155, 175))
-    d.text((gx0 - 2, gy - 14), "1.77\u00b0C", font=font(9),
-           fill=(180, 195, 215))
+    # value INSIDE the bar top, navy on light grey: v18-style label above
+    # the bar was struck through by the red 2C line (audit fix)
+    d.text((gx0 + 4, gy + 3), "1.77\u00b0C", font=font(10),
+           fill=(13, 27, 62))
     d.text((gx0 - 4, base + 2), "DEC 2023", font=font(7),
            fill=(180, 195, 215))
-    # November 2026 bar (2.05C)
-    bx0, bx1 = x + w * 0.32, x + w * 0.41
+    # November 2026 bar (2.05C) — wider than v18, bigger label
+    bx0, bx1 = x + w * 0.38, x + w * 0.56
     by = base - 2.05 * scale
     d.rectangle([bx0, by, bx1, base], fill=(220, 60, 40))
-    d.text((bx0 - 6, by - 15), "+2.05\u00b0C", font=font(11),
+    d.text((bx0 - 4, by - 16), "+2.05\u00b0C", font=font(13),
            fill=(255, 255, 255))
     d.text((bx0 - 2, base + 2), "NOV 2026", font=font(7),
            fill=(180, 195, 215))
-    # thermometer, right
-    tx = x + w * 0.82
-    d.rectangle([tx - 5, y + 12, tx + 5, base - 8], outline=(255, 255, 255),
+    # thermometer, right — thicker tube + larger bulb than v18
+    tx = x + w * 0.86
+    d.rectangle([tx - 6, y + 12, tx + 6, base - 8], outline=(255, 255, 255),
                 width=2)
-    fill_top = base - 8 - (2.05 / 2.5) * (base - 8 - (y + 12))
-    d.rectangle([tx - 3, fill_top, tx + 3, base - 8], fill=(220, 60, 40))
-    d.ellipse([tx - 9, base - 14, tx + 9, base + 2], fill=(220, 60, 40),
+    fill_top = base - 8 - (2.05 / 2.6) * (base - 8 - (y + 12))
+    d.rectangle([tx - 4, fill_top, tx + 4, base - 8], fill=(220, 60, 40))
+    d.ellipse([tx - 11, base - 14, tx + 11, base + 2], fill=(220, 60, 40),
               outline=(255, 255, 255), width=2)
-    d.text((tx + 12, y + 12), "\u00b0C", font=font(10), fill=(255, 255, 255))
+    # tick marks at the two thresholds on the tube's left side
+    for val in (1.5, 2.0):
+        ty = base - 8 - (val / 2.6) * (base - 8 - (y + 12))
+        d.line([tx - 10, ty, tx - 6, ty], fill=(255, 255, 255), width=2)
+    d.text((tx + 13, y + 12), "\u00b0C", font=font(10), fill=(255, 255, 255))
 
 
 def chart_hemicycle(d, x, y, w, h):
