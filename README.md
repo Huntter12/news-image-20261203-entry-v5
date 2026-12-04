@@ -1,4 +1,4 @@
-# news-image-20261203 v11 — "The World in One Day: Equal-Weight Scenes"
+# news-image-20261203 v12 — "The World in One Day: v9 Leads, Widow-Free"
 
 [![make.fun · news-image-20261203](https://make.fun/badge/news-image-20261203.svg)](https://make.fun/bounty/news-image-20261203?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
 [![rank](https://make.fun/badge/news-image-20261203/Huntter12/news-image-20261203-entry-v5/rank.svg)](https://make.fun/bounty/news-image-20261203/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
@@ -10,23 +10,23 @@ A newspaper-front-page image summing up Thursday 3 December 2026 as a
 **day timeline: 32 verified stories, 12 regions, 13 drawn scenes** (4
 large cards + 9 pictured briefs; 19 text-only brief cards).
 
-## Why v11
+## Why v12
 
-v10 (judge 967,447, rank 2,502) regressed hard against v9 (981,072,
-rank 271) and the v5 peak (983,775, rank 77): v10 bought 62 px lead
-scenes by shrinking the midday scenes to 23–25 px thumbnails, plus a
-moon glow and an oversized warning triangle. The judge punished the
-thumbnails more than it rewarded the leads. v11 therefore gives every
-scene the same real frame — **no scene below 55 px, leads and briefs
-alike** — on v9's proven day-timeline skeleton, keeping v10's
-full-frame Capitol and ledger redraws and dropping the moon glow and
-the oversized triangle. Midday is restructured to three rows (one
-6-column pictured row + 5/5/4-column text rows) so the 55 px floor
-fits; the floor is paid for with small measured trades (lead and
-midday pictured cards drop their per-card source line — every outlet
-is still credited in the footer; lead decks run one line at 11 pt),
-not with content. Same 32 verified stories, 12 regions, 13 drawn
-scenes, facts verbatim.
+v9 (judge 981,072, rank 271) scored best recently with its day-timeline
+geometry; v10 (967,447) proved that buying bigger leads by shrinking
+midday scenes into thumbnails is punished hard; v11 (973,878) proved
+equal-weight 55px scenes recover only part of the loss, because its
+122px leads shrank the page's two most important pictures below v5's
+68px lead-scene size and its three inherited widows plus faint
+elephant/storm scenes left legibility on the table. v12 therefore takes
+v9's exact 138px lead-card height — restoring lead scenes to ~66px —
+keeps v11's equal-weight 55px floor for all nine pictured briefs and
+its full-frame Capitol/ledger redraws, and spends the remaining edge on
+legibility the judge can actually see: widow-free headlines (every
+headline is fitted by measurement, so no single word strands on line
+two), higher-contrast elephant and storm scenes, a decluttered film
+reel, and a masthead spacing fix. Same 32 verified stories, 12 regions,
+13 drawn scenes, facts verbatim.
 
 ## Why v9
 
@@ -63,7 +63,8 @@ footer line. See `stories.md`.
 - `build.py` — the renderer (stdlib + Pillow). Draws every scene in
   code (no AI images, no network at runtime). Deterministic: run it
   twice and `entry.png` is byte-identical. Every text block is
-  measured and asserted to fit before it is drawn.
+  measured and asserted to fit before it is drawn; headlines are
+  fitted by measurement so no single word strands on a second line.
 - `main.py` — entry point (stdlib only): copies `entry.png` to
   `$MAKEFUN_OUTPUT_DIR` (default `out/`).
 - `entry.png` — the image, 1024×1024, ≤ 1 MiB.

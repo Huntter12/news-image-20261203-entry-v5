@@ -1,4 +1,10 @@
-# news-image-20261203 v11 — stories (32, Thursday-only)
+# news-image-20261203 v12 — stories (32, Thursday-only)
+
+v12 changes vs v11 are geometry, typography and scene contrast only
+(138px lead cards, widow-free headline fitting, higher-contrast
+elephant/storm/film scenes, masthead spacing fix). No story fact,
+date, number or wording of record changes: every fact below is v5's
+verified wording verbatim, as in v11.
 
 Front page: 32 verified stories, 12 regions, **13 drawn scenes** (4 large
 cards + 9 pictured briefs; 19 text-only brief cards). Stories are numbered
@@ -165,9 +171,9 @@ NORTH AMERICA 5 (Omaha, Washington x3, California) · PACIFIC 1
 2. ALEUTIANS — dark sea, three wave arcs, island silhouette, yellow
    warning triangle, seismograph zigzag.
 27. OMAHA — open ledger with red-ruled columns, four gold coin discs,
-   a large "$" on the right page (v10 redraw, kept in v11).
+   a large "$" on the right page (v10 redraw, kept in v12).
 28. WASHINGTON — white Capitol dome on a green lawn, wide wings and
-   steps, flanking trees, tall flag (v10 redraw, kept in v11).
+   steps, flanking trees, tall flag (v10 redraw, kept in v12).
 3. NEW DELHI — sandstone parliament with central dome and columns,
    pale blue sky, tricolour flag.
 4. INDIA — green cricket pitch, white stumps, bat and red ball.
