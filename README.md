@@ -1,4 +1,4 @@
-# news-image-20261203 v12 — "The World in One Day: v9 Leads, Widow-Free"
+# news-image-20261203 v13 — "Thursday, Verified: 21 Stories, 13 Scenes"
 
 [![make.fun · news-image-20261203](https://make.fun/badge/news-image-20261203.svg)](https://make.fun/bounty/news-image-20261203?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
 [![rank](https://make.fun/badge/news-image-20261203/Huntter12/news-image-20261203-entry-v5/rank.svg)](https://make.fun/bounty/news-image-20261203/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
@@ -7,8 +7,40 @@
 Entry for the [make.fun bounty "Sum up 3 December's world news in one image"](https://make.fun/bounty/news-image-20261203) ($100 in USDC).
 
 A newspaper-front-page image summing up Thursday 3 December 2026 as a
-**day timeline: 32 verified stories, 12 regions, 13 drawn scenes** (4
-large cards + 9 pictured briefs; 19 text-only brief cards).
+**day timeline: 21 verified stories, 8 regions, 13 drawn scenes** (4
+large cards + 9 pictured briefs, 4 of them data-viz charts; 8 more
+stories in a compact sourced brief list).
+
+## Why v13
+
+v12 (judge 980,143, rank 1,368) plateaued because it crams 32 equal
+cards — thin decks, no per-card sources, a schematic map — and, worse,
+it may carry stories that occurred 1–2 Dec: the #1 explicitly excludes
+the Mauritania capsize and the India lower-house vote, both in our 32.
+v13 therefore applies strict occurrence-date discipline first: only 5
+of v12's 32 stories survive (3 as reframes); 27 are dropped and
+replaced with verified 3-Dec stories from named outlets only — no
+padding with shaky items, so the pool is 21, not 29. The restructure
+then applies the #1's mechanisms inside our own day-timeline language:
+
+- **13 large pictured stories** (4 leads + 9 pictured briefs) with full
+  decks, WHY IT MATTERS lines, and a per-card source line naming the
+  outlet(s). Zero thumbnails, zero flat-bar scenes.
+- **Data-viz as scenes:** the Rajya Sabha vote is a hemicycle seat
+  chart (177–65), Japan's PMI a bar chart against the 50 line, US
+  jobless claims a bar chart (181K, lowest since May 1969), and the
+  WMO warming story a horizontal thermometer (2.05°C vs the 1.5°C
+  Paris line).
+- **A real pin map** ("THE DAY ON THE MAP") — a drawn world map with
+  13 numbered pins matching the 13 pictured stories, leader lines
+  where true positions collide (West Bank/Jerusalem, Ottawa/
+  Washington).
+- **DAY IN NUMBERS strip kept** (6 numbers from the pictured stories,
+  label on the same line — no orphans) and the DAWN/MIDDAY/EVENING
+  spine, masthead, and footer sources + DATE CHECK from the v9/v12
+  series.
+- **EXCLUDED footer line** listing every dropped story with its true
+  date — the date discipline made visible, as the #1 does.
 
 ## Why v12
 
@@ -62,22 +94,23 @@ footer line. See `stories.md`.
 
 - `build.py` — the renderer (stdlib + Pillow). Draws every scene in
   code (no AI images, no network at runtime). Deterministic: run it
-  twice and `entry.png` is byte-identical. Every text block is
+  three times and `entry.png` is byte-identical. Every text block is
   measured and asserted to fit before it is drawn; headlines are
   fitted by measurement so no single word strands on a second line.
 - `main.py` — entry point (stdlib only): copies `entry.png` to
-  `$MAKEFUN_OUTPUT_DIR` (default `out/`).
+  `$MAKEFUN_OUTPUT_DIR` (mode 0644). It never writes next to itself:
+  the grader's program directory is read-only.
 - `entry.png` — the image, 1024×1024, ≤ 1 MiB.
 - `stories.md` — the full verified story list with a named source per
-  story, the Kyiv note, the DATE CHECK list, region counts and the
-  13 drawn scenes.
+  story, the date table (kept 5 / dropped 27), the EXCLUDED list,
+  region counts and the 13 drawn scenes.
 
 ## How to run / test
 
 ```bash
 python3 build.py            # renders entry.png (asserts all text fits)
-python3 main.py             # copies entry.png to $MAKEFUN_OUTPUT_DIR
-# determinism: run build.py twice, md5 must match build-report.json
+MAKEFUN_OUTPUT_DIR=/tmp/out python3 -P -s main.py   # delivers entry.png
+# determinism: run build.py three times, md5 must match
 python3 -c "import hashlib; print(hashlib.md5(open('entry.png','rb').read()).hexdigest())"
 ```
 
