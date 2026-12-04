@@ -531,7 +531,7 @@ def band_header(d, x, y, w, title, sub):
     d.text((x, y + 9), title, font=f(11, True), fill=INK)
     sw = int(tw(d, sub, f(9)))
     d.text((x + w - sw, y + 9), sub, font=f(9), fill=MUTED)
-    return y + 15
+    return y + 24
 
 
 def list_block(d, x, y, w, items):
@@ -582,7 +582,7 @@ def main():
            font=f(26, True), fill=INK)
     d.text((MARGIN, y + 32), "27 verified stories  ·  8 regions  ·  17 scenes  ·  32 content units",
            font=f(11), fill=RED)
-    y += 48
+    y += 47
     # spine
     d.line([MARGIN, y + 8, W - MARGIN, y + 8], fill=INK, width=2)
     d.text((MARGIN, y + 10), "DAWN 00:00–08:00 UTC", font=f(8, True), fill=BLUE)
@@ -592,13 +592,13 @@ def main():
     eve = "EVENING 16:00–24:00 UTC"
     d.text((W - MARGIN - int(tw(d, eve, f(8, True))), y + 10), eve,
            font=f(8, True), fill=BLUE)
-    y += 16
+    y += 15
     # DAWN band: 4 leads + 2 wide briefs
     y = band_header(d, MARGIN, y, CW, "DAWN — ASIA & THE PACIFIC", "stories 1–6")
     lx, lw_, lg = MARGIN, 244, 8
     for i, item in enumerate(LEADS):
         lead_card(d, lx + i * (lw_ + lg), y, lw_, 138, item)
-    y += 138 + 4
+    y += 138 + 2
     bw, bg = 496, 8
     for i, item in enumerate(DAWN_BRIEFS):
         brief_card(d, MARGIN + i * (bw + bg), y, bw, 130, item, wide=True)
@@ -611,7 +611,7 @@ def main():
     for item, wd in zip(MIDDAY_BRIEFS, widths):
         brief_card(d, mx, y, wd, 130, item)
         mx += wd + 6
-    y += 130 + 4
+    y += 130 + 2
     y = list_block(d, MARGIN, y, CW, LIST_A)
     # EVENING band: 5 briefs + list B
     y = band_header(d, MARGIN, y, CW, "EVENING — THE AMERICAS", "stories 13–17")
@@ -620,14 +620,14 @@ def main():
     for item, wd in zip(EVENING_BRIEFS, widths):
         brief_card(d, mx, y, wd, 130, item)
         mx += wd + 6
-    y += 130 + 4
+    y += 130 + 2
     y = list_block(d, MARGIN, y, CW, LIST_B)
     # map
     d.text((MARGIN, y), "THE DAY ON THE MAP", font=f(11, True), fill=INK)
     d.line([MARGIN, y + 13, W - MARGIN, y + 13], fill=INK, width=1)
     y += 15
-    draw_map(d, MARGIN, y, CW, 92)
-    y += 92
+    draw_map(d, MARGIN, y, CW, 76)
+    y += 76
     # numbers
     d.text((MARGIN, y), "BY THE NUMBERS", font=f(11, True), fill=INK)
     d.line([MARGIN, y + 13, W - MARGIN, y + 13], fill=INK, width=1)
@@ -635,16 +635,16 @@ def main():
     widths = [193, 193, 193, 193, 196]
     mx = MARGIN
     for (big, label, src), wd in zip(NUMBERS, widths):
-        d.rectangle([mx, y, mx + wd, y + 62], fill=CARD_BG, outline=CARD_EDGE,
+        d.rectangle([mx, y, mx + wd, y + 60], fill=CARD_BG, outline=CARD_EDGE,
                     width=1)
         d.text((mx + 8, y + 4), big, font=f(20, True), fill=RED)
         for i, ln in enumerate(fit_lines(d, label, f(8), wd - 16, 2)):
             d.text((mx + 8, y + 30 + i * 10), ln, font=f(8), fill=INK)
         d.text((mx + 8, y + 51), src, font=f(7), fill=MUTED)
         mx += wd + 8
-    y += 62
+    y += 60
     # footer
-    y += 3
+    y += 2
     d.line([MARGIN, y, W - MARGIN, y], fill=INK, width=1)
     y += 4
     foot1 = ("SOURCES: Reuters · AP · AFP · CNN · S&P Global · DOL · WMO · Copernicus · "
