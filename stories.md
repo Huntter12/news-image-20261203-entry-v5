@@ -1,5 +1,34 @@
 # news-image-20261203 v17 — stories (32, Thursday-only)
 
+## v18 selection (4 Dec 2026 ~15:30 WIB) — broadsheet rebuild (H18)
+
+29 stories = 13 pictured + 16 brief. DROPPED 3: #4 India–NZ Test drawn
+(softest news value); #6 Chud Thai UNESCO (softest culture item, no hard
+number); #14 Kyiv envoy residence (1 Dec — WRONG DATE, moved to the
+EXCLUDED strip). Pictured renumbered 1–13: 1 Kyiv Oasis mall (old 8) ·
+2 November 2°C (old 24) · 3 India 850-seat bill (old 3) · 4 Beijing Kim
+train (old 1) · 5 Aleutians M7.5 (old 2) · 6 Buffett 96 (old 27) ·
+7 House Epstein files 419–4 (old 28) · 8 Gold $3,753.76 (old 7) ·
+9 Nepal toll 5,366 (old 20) · 10 Bitcoin −14% (old 19) · 11 Caine 93
+(old 9) · 12 Brent $96+ (old 10) · 13 West Bank churches (old 11).
+Briefs 16 (old numbers): 5 Tokyo · 12 Botswana · 13 Lebanon · 15 Tehran
+[CLAIM] · 16 Gaza · 17 Paris · 18 Brussels · 21 Vilnius · 22 Berlin ·
+23 Falklands · 25 Kyiv Patriots · 26 Beirut · 29 California · 30 AI
+accord · 31 Argentina · 32 DoorDash. All headlines/decks/briefs are
+written fresh in our own words; no wording copied from the #1 entry.
+
+## Date table — v18 (4 Dec 2026 ~15:30 WIB, builder-verified by search)
+
+| # | Story | Date evidence | Outlet |
+|---|-------|---------------|--------|
+| 2 | November 2026 averaged +2.05°C above 1850–1900, first month ever above 2°C; 15 November days topped 2°C, Nov 28 peaked +2.3°C; preliminary Copernicus data | Le Monde, 3 Dec: "global average temperatures reaching 2.05°C above that benchmark"; Scientific American: "At 2.05 C above preindustrial levels, it beat the previous warmest month by 0.27 C"; Carbon Brief; AP, 3 Dec | Le Monde · Scientific American · Carbon Brief · AP · Copernicus |
+| 3 | Rajya Sabha passes Delimitation Bills 177–65 on Thu 3 Dec; Lok Sabha ceiling 550 → 850 (815 states + 35 UTs); Lok Sabha passed 363–166 on 1 Dec; 33% women's reservation; 14 of 28 state assemblies must ratify before presidential assent | LawBeat: "The Bill raises the constitutional ceiling for Lok Sabha membership from 550 to 850"; Drishti IAS 3 Dec; JagranJosh: Rajya Sabha 177–65 on 3 Dec, Lok Sabha 363 Ayes 1 Dec; Bar and Bench; LawStreet | LawBeat · Drishti IAS · JagranJosh · Bar and Bench · LawStreet |
+
+All other v18 numbers come from the v17 pool above (Oasis 4 killed /
+12 wounded AP+Reuters; Nepal 3,915 / 5,366 CNN+AFP+AP; gold +2.6% to
+$3,753.76, silver +3.7% to $46.19 Reuters; bitcoin −14%, $50,861,
+below $2tn Reuters; Buffett 96; House 419–4; Brent above $96).
+
 v17-fix (4 Dec 2026): two further replacements — #8 2-Dec Kyiv toll →
 3-Dec Oasis mall strike (AP + Reuters, 4 killed / 12 wounded);
 #20 2-Dec Kharkiv bus station → 3-Dec Nepal toll 5,366 (CNN + AFP).

@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
-"""news-image-20261203 v17 — "The World in One Day" front-page renderer.
+"""news-image-20261203 v18 — "The World in One Day" front-page renderer.
 
-H17: v12's geometry (best recent: 980,143) + v9's day-arc spine + 32 FULL
-verified 3-Dec stories, with v12's 5 weakest stories replaced by the 5
-newly verified 3-Dec stories (gold, bitcoin, AI accord, DoorDash probe,
-Argentina sanctions). All 13 drawn scenes are >= 68px (v5 floor); lead
-cards 138px, pictured brief cards 130px. No thumbnails, no scene below
-68px. Draws every scene in code (no AI images, no network at runtime).
-Deterministic: same input -> byte-identical entry.png.
+H18: broadsheet rebuild in the live #1's SYSTEM (structure, not copy).
+Navy masthead, numbers strip, 3 big leads, 2 rows of 5 medium cards,
+map + 16 IN BRIEF, EXCLUDED strip, footer legend. No day-timeline spine.
+29 stories = 13 pictured + 16 brief (3 weakest of the 32-pool dropped).
+5 of the 13 pictured cards are honest data charts/diagrams built only
+from verified numbers in stories.md. All 13 scenes drawn in code
+(no AI images, no network at runtime). Deterministic: same input ->
+byte-identical entry.png.
 
 Layout budget (1024 tall, asserted in code):
-  top 4 | masthead 66 | rule 2 | spine 18 | dawn hdr 14 | leads 138 |
-  gap 2 | briefs 130 | midday hdr 14 | pic 130 | gap 4 | txt 62 |
-  gap 4 | txt 60 | gap 4 | txt 60 | evening hdr 14 | leads 138 |
-  gap 2 | briefs 130 | numbers 12 | footer 16  -> 1024 exactly.
+  top 4 | masthead 104 | gap 4 | numbers 56 | gap 4 | leads 186 |
+  gap 4 | medium row 1 172 | gap 4 | medium row 2 172 | gap 4 |
+  map+briefs 228 | gap 4 | excluded 28 | gap 4 | footer 42 |
+  bottom 4 -> 1024 exactly.
 """
 
 import hashlib
@@ -488,399 +489,609 @@ SCENES = {
     29: scene_storm,
 }
 
-# ---------------------------------------------------------------- data
-# headline / deck are the exact card strings; sources live in stories.md
-# and are credited in full in the footer (per-card source lines dropped,
-# the trade v11 made for leads/pictured cards, extended here to text
-# cards so every scene can hold the 68px floor).
+# ---------------------------------------------------------------- v18 data
+# H18: broadsheet rebuild in #1's SYSTEM (structure, not copy). No
+# day-timeline spine. 29 stories = 13 pictured + 16 brief. All words
+# ours, from the verified pool in stories.md (v18 date table verifies
+# +2.05C and 550 -> 850). Numbers on the page match stories.md exactly.
 
-LEADS = {
-    1: dict(cat="SUMMIT", place="BEIJING", badge="CONFIRMED",
-            headline="Kim rolls into Beijing by armoured train",
-            deck="First state visit to China in 15 years. Kim meets Xi Jinping.",
-            why="Pyongyang's closest ally, in person.", tag="TOP STORY"),
-    2: dict(cat="QUAKE", place="ALEUTIAN ISLANDS", badge="CONFIRMED",
-            headline="M7.5 quake shakes Alaska's Aleutians",
-            deck="A magnitude 7.5 earthquake strikes; a tsunami warning is issued.",
-            why="A Pacific warning, watched closely.", tag="TOP STORY"),
-    27: dict(cat="OBITUARY", place="OMAHA", badge="CONFIRMED",
-             headline="Warren Buffett dies at 96",
-             deck="Led Berkshire Hathaway for six decades; tributes pour in.",
-             why="The greatest investor of his age.", tag="TOP STORY"),
-    28: dict(cat="POLITICS", place="WASHINGTON", badge="CONFIRMED",
-             headline="House votes out Epstein files",
-             deck="The House votes 419-4 to force release of more Epstein files.",
-             why="A vote to open the files at last.", tag="TOP STORY"),
-}
+SERIF = os.path.join(FONT_DIR, "DejaVuSerif-Bold.ttf")
+SERIF_REG = os.path.join(FONT_DIR, "DejaVuSerif.ttf")
 
-PICTURED = {
-    3: dict(cat="POLITICS", place="NEW DELHI", badge="CONFIRMED",
-            headline="Lok Sabha passes Delimitation Bill",
-            deck="Passed by 363 votes: 850 seats, 33% women."),
-    4: dict(cat="CRICKET", place="INDIA", badge="CONFIRMED",
-            headline="India-NZ Test drawn",
-            deck="Series stands at 0-0 after the draw.", extra="0-0"),
-    7: dict(cat="MARKETS", place="GOLD", badge="CONFIRMED",
-            headline="Gold hits 2-week high",
-            deck="Gold +2.6% to $3,753.76."),
-    8: dict(cat="WAR", place="KYIV", badge="REPORTED",
-            headline="Kyiv mall strike kills 4",
-            deck="Oasis mall hit; 12 wounded."),
-    9: dict(cat="OBITUARY", place="LONDON", badge="CONFIRMED",
-            headline="Caine dies aged 93",
-            deck="British screen legend dies."),
-    10: dict(cat="ENERGY", place="HORMUZ", badge="REPORTED",
-             headline="Brent tops $96 as Hormuz fears grow",
-             deck="Shipping fears lift Brent."),
-    11: dict(cat="WAR", place="WEST BANK", badge="REPORTED",
-             headline="Settlers torch West Bank churches",
-             deck="West Bank churches ablaze."),
-    12: dict(cat="WILDLIFE", place="BOTSWANA", badge="CONFIRMED",
-             headline="41 elephants die",
-             deck="Water shortage suspected."),
-    29: dict(cat="WEATHER", place="CALIFORNIA", badge="REPORTED",
-             headline="Storm threatens Southern California",
-             deck="Flash-flood fears hit Southern California."),
-}
 
-TEXT = {
-    5: dict(cat="ECONOMY", place="TOKYO", badge="CONFIRMED",
-            headline="Japan services hit six-month low",
-            deck="Services PMI eases to 50.9."),
-    6: dict(cat="CULTURE", place="BANGKOK", badge="CONFIRMED",
-            headline="Chud Thai joins UNESCO",
-            deck="National dress honoured."),
-    13: dict(cat="WAR", place="LEBANON", badge="REPORTED",
-             headline="UN finds war crimes",
-             deck="Reasonable grounds, UN finds."),
-    14: dict(cat="WAR", place="KYIV", badge="REPORTED",
-             headline="Strikes damage envoy's residence",
-             deck="Envoy's residence damaged."),
-    15: dict(cat="WAR", place="TEHRAN", badge="REPORTED",
-             headline="Iran used Starlink",
-             deck="Starlink used on US forces."),
-    16: dict(cat="WAR", place="GAZA", badge="REPORTED",
-             headline="Two MSF staff killed in Gaza strike",
-             deck="MSF clinic hit in Gaza."),
-    17: dict(cat="ECONOMY", place="PARIS", badge="CONFIRMED",
-             headline="French poverty highest in 30 years",
-             deck="Poverty highest since 1996."),
-    18: dict(cat="ECONOMY", place="BRUSSELS", badge="CONFIRMED",
-             headline="Eurozone jobless rate rises to 6.6%",
-             deck="Eurozone jobless to 6.6%."),
-    19: dict(cat="MARKETS", place="CRYPTO", badge="REPORTED",
-             headline="Bitcoin plunges 14%",
-             deck="Two-year low near $50,861."),
-    20: dict(cat="DISASTER", place="NEPAL", badge="CONFIRMED",
-             headline="Nepal toll now 5,366",
-             deck="3,915 missing declared dead."),
-    21: dict(cat="EUROPE", place="VILNIUS", badge="REPORTED",
-             headline="Lithuania guards Kaliningrad border",
-             deck="Troops at Kaliningrad border."),
-    22: dict(cat="EUROPE", place="BERLIN", badge="CONFIRMED",
-             headline="Germany vows Ukraine support",
-             deck="Vow after Kyiv drone strike."),
-    23: dict(cat="ENERGY", place="FALKLANDS", badge="REPORTED",
-             headline="Tribunal lets UK oil drilling proceed",
-             deck="UK drilling bid rejected."),
-    24: dict(cat="CLIMATE", place="CLIMATE", badge="CONFIRMED",
-             headline="November tops 2\u00b0C",
-             deck="2\u00b0C above pre-industrial."),
-    25: dict(cat="WAR", place="KYIV", badge="REPORTED",
-             headline="Kyiv seeks Patriots",
-             deck="60 Patriots await approval."),
-    26: dict(cat="ECONOMY", place="BEIRUT", badge="REPORTED",
-             headline="Lebanon rebuild $11bn",
-             deck="Rebuild to cost over $11bn."),
-    30: dict(cat="TECH", place="WASHINGTON", badge="CONFIRMED",
-             headline="White House AI accord meets tech",
-             deck="Six firms agree safety audits by 31 Dec."),
-    31: dict(cat="ENERGY", place="ARGENTINA", badge="REPORTED",
-             headline="Argentina sanctions over Falklands oil",
-             deck="Four entities face proceedings over Sea Lion."),
-    32: dict(cat="ANTITRUST", place="WASHINGTON", badge="REPORTED",
-             headline="Senators call DoorDash deal illegal",
-             deck="Four senators urge DOJ probe of $17bn deal."),
-}
+def sfont(size, bold=True):
+    assert isinstance(size, int), f"fractional font size {size!r}"
+    return ImageFont.truetype(SERIF if bold else SERIF_REG, size)
 
-NUMBERS = [
-    ("96", "BUFFETT'S AGE"), ("7.5", "ALEUTIAN QUAKE"),
-    ("$3,754", "GOLD PRICE"), ("363", "DELIMITATION VOTES"),
-    ("$96+", "BRENT CRUDE"), ("419", "EPSTEIN-FILE VOTES"),
-]
 
-SOURCES = ("Sources: Reuters, KCNA, AP, BBC, AFP, CNN, USGS, NWS, UNESCO, Eurostat, "
-           "INSEE, Copernicus, MSF, S&P Global, The Hindu, ESPNcricinfo, "
-           "Washington Post, UN, White House, Crypto Briefing. "
-           "Drawn scenes — no AI images.")
-DATECHECK = ("DATE CHECK: Not today's news: Mauritania capsize (2 Dec) · "
-             "Epstein bill II (2 Dec) · Estonia border (1 Dec) · Mexico "
-             "quake (30 Nov) · Myanmar bus crash (29 Nov). All else "
-             "happened, or was first reported, on Thursday 3 December 2026.")
+def fit_headline_s(d, text, sizes, max_w, max_lines=2, tag=""):
+    """Serif headline: largest size wrapping to <= max_lines, no widow."""
+    for size in sizes:
+        fnt = sfont(size)
+        lines = wrap(d, text, fnt, max_w)
+        if len(lines) > max_lines:
+            continue
+        if len(lines) > 1 and len(lines[-1].split()) < 2:
+            continue
+        return fnt, lines
+    raise AssertionError(f"serif headline does not fit widow-free {tag}: "
+                         f"{text!r}")
 
 
 def badge_fill(badge):
-    return GREEN if badge == "CONFIRMED" else BLUE_BADGE
+    if badge == "CONFIRMED":
+        return GREEN
+    if badge == "OFFICIAL":
+        return BLUE_BADGE
+    return ORANGE  # REPORTED
 
 
-def draw_lead(d, x, y, w, h, num, st, band_col):
-    d.rectangle([x, y, x + w, y + h], fill=CARD, outline=CARD_LINE)
-    SCENE_H = 68
-    SCENES[num](d, x + 1, y + 1, w - 2, SCENE_H)
-    assert SCENE_H >= 68, "lead scene below the 68px floor"
-    pill(d, x + w - 5, y + 5, st["badge"], badge_fill(st["badge"]))
-    # header line + TOP STORY tag
-    hy = y + SCENE_H + 4
-    hf = font(11)
-    d.text((x + 6, hy), f"{num} \u00b7 {st['cat']} \u00b7 {st['place']}",
-           font=hf, fill=band_col)
-    pill(d, x + w - 6, hy - 1, st["tag"], ORANGE, size=8)
-    # headline, one line, ladder 20 -> 18
-    inner = w - 12
-    hfnt = fit_oneline(d, st["headline"], [20, 19, 18], inner,
-                       tag=f"lead {num}")
-    d.text((x + 6, hy + 14), st["headline"], font=hfnt, fill=INK)
-    # deck, one line
-    df = fit_oneline(d, st["deck"], [11, 10], inner, tag=f"lead deck {num}")
-    d.text((x + 6, hy + 38), st["deck"], font=df, fill=BODY)
-    # WHY IT MATTERS, one line
-    why = f"WHY IT MATTERS: {st['why']}"
-    wf = fit_oneline(d, why, [10, 9], inner, tag=f"lead why {num}")
-    wy = hy + 51
-    assert wy + 12 <= y + h - 2, f"lead {num} WHY line overflows card"
-    d.text((x + 6, wy), why, font=wf, fill=RED)
-
-
-def draw_pictured(d, x, y, w, h, num, st, band_col):
-    d.rectangle([x, y, x + w, y + h], fill=CARD, outline=CARD_LINE)
-    SCENE_H = 68
-    SCENES[num](d, x + 1, y + 1, w - 2, SCENE_H)
-    assert SCENE_H >= 68, "pictured scene below the 68px floor"
-    pill(d, x + w - 5, y + 5, st["badge"], badge_fill(st["badge"]))
-    if st.get("extra"):
-        ef = font(9)
-        tw = d.textlength(st["extra"], font=ef)
-        d.rectangle([x + 5, y + 5, x + 5 + int(tw) + 8, y + 5 + 15],
-                    fill=(30, 30, 30))
-        d.text((x + 9, y + 7), st["extra"], font=ef, fill=(255, 255, 255))
-    hy = y + SCENE_H + 3
-    hf = font(10)
-    d.text((x + 6, hy), f"{num} \u00b7 {st['cat']} \u00b7 {st['place']}",
-           font=hf, fill=band_col)
-    inner = w - 12
-    sizes = [14, 13, 12, 11] if w > 200 else [12, 11, 10]
-    hfnt, lines = fit_headline(d, st["headline"], sizes, inner,
-                               tag=f"pictured {num}")
-    ly = hy + 13
-    for i, line in enumerate(lines):
-        d.text((x + 6, ly + i * (hfnt.size + 2)), line, font=hfnt, fill=INK)
-    # deck, one line, only if it fits below the headline inside the card
-    dy = ly + len(lines) * (hfnt.size + 2) + 1
-    if dy + 12 <= y + h - 2:
-        df = fit_oneline(d, st["deck"], [10, 9, 8], inner,
-                         tag=f"pictured deck {num}")
-        d.text((x + 6, dy), st["deck"], font=df, fill=BODY)
-
-
-def draw_text(d, x, y, w, h, num, st, band_col):
-    d.rectangle([x, y, x + w, y + h], fill=CARD, outline=CARD_LINE)
-    hy = y + 4
-    hf = font(10)
-    # Narrow 6-column cards cannot hold "num · CAT · PLACE" beside the
-    # badge pill (measured: the header ran into the pill); they show
-    # "num · PLACE" only. Wide 4-column cards keep the full header.
-    if w > 200:
-        header = f"{num} \u00b7 {st['cat']} \u00b7 {st['place']}"
-    else:
-        header = f"{num} \u00b7 {st['place']}"
-    d.text((x + 6, hy), header, font=hf, fill=band_col)
-    pill(d, x + w - 5, hy - 1, st["badge"], badge_fill(st["badge"]), size=7)
-    inner = w - 12
-    sizes = [14, 13, 12, 11, 10] if w > 200 else [12, 11, 10]
-    hfnt, lines = fit_headline(d, st["headline"], sizes, inner,
-                               tag=f"text {num}")
-    ly = hy + 13
-    for i, line in enumerate(lines):
-        d.text((x + 6, ly + i * (hfnt.size + 2)), line, font=hfnt, fill=INK)
-    dy = ly + len(lines) * (hfnt.size + 2) + 1
-    assert dy + 11 <= y + h - 2, f"text {num} deck overflows card"
-    df = fit_oneline(d, st["deck"], [10, 9, 8], inner, tag=f"text deck {num}")
-    d.text((x + 6, dy), st["deck"], font=df, fill=BODY)
-
-
-def band_header(d, y, label, right, fill):
-    d.rectangle([MARGIN, y, MARGIN + CW, y + 14], fill=fill)
+def num_circle(d, cx, cy, num, r=11):
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 255, 255),
+              outline=INK, width=2)
     fnt = font(11)
-    d.text((MARGIN + 6, y + 1), label, font=fnt, fill=(255, 255, 255))
-    rf = font(10)
-    tw = d.textlength(right, font=rf)
-    d.text((MARGIN + CW - 6 - tw, y + 2), right, font=rf,
+    tw = d.textlength(str(num), font=fnt)
+    d.text((cx - tw / 2, cy - 8), str(num), font=fnt, fill=INK)
+
+
+# ---------------------------------------------------------------- v18 charts
+# Honest diagrams only: every number plotted is a verified number from
+# stories.md. No invented series, no unlabeled axes.
+
+def chart_climate(d, x, y, w, h):
+    """Lead 2: measured bars against the 1.5C and 2C threshold lines, plus
+    a thermometer. Grey = previous monthly record, Dec 2023 (1.77C);
+    red = November 2026 (2.05C). Both verified (Le Monde / Sci. Am.)."""
+    d.rectangle([x, y, x + w, y + h], fill=(13, 27, 62))
+    top, base = y + 10, y + h - 12
+    scale = (base - top) / 2.5  # 0 .. 2.5C maps to the chart height
+    # threshold lines, dashed, across the bar area
+    for val, label in ((1.5, "PARIS 1.5\u00b0C"), (2.0, "2\u00b0C MARK")):
+        ly = base - val * scale
+        for sx in range(int(x + w * 0.06), int(x + w * 0.52), 7):
+            d.line([sx, ly, min(sx + 4, x + w * 0.52), ly],
+                   fill=(150, 170, 200), width=1)
+        d.text((x + w * 0.54, ly - 5), label, font=font(8),
+               fill=(180, 195, 215))
+    # previous record bar (Dec 2023, 1.77C)
+    gx0, gx1 = x + w * 0.10, x + w * 0.19
+    gy = base - 1.77 * scale
+    d.rectangle([gx0, gy, gx1, base], fill=(140, 155, 175))
+    d.text((gx0 - 2, gy - 14), "1.77\u00b0C", font=font(9),
+           fill=(180, 195, 215))
+    d.text((gx0 - 4, base + 2), "DEC 2023", font=font(7),
+           fill=(180, 195, 215))
+    # November 2026 bar (2.05C)
+    bx0, bx1 = x + w * 0.32, x + w * 0.41
+    by = base - 2.05 * scale
+    d.rectangle([bx0, by, bx1, base], fill=(220, 60, 40))
+    d.text((bx0 - 6, by - 15), "+2.05\u00b0C", font=font(11),
+           fill=(255, 255, 255))
+    d.text((bx0 - 2, base + 2), "NOV 2026", font=font(7),
+           fill=(180, 195, 215))
+    # thermometer, right
+    tx = x + w * 0.82
+    d.rectangle([tx - 5, y + 12, tx + 5, base - 8], outline=(255, 255, 255),
+                width=2)
+    fill_top = base - 8 - (2.05 / 2.5) * (base - 8 - (y + 12))
+    d.rectangle([tx - 3, fill_top, tx + 3, base - 8], fill=(220, 60, 40))
+    d.ellipse([tx - 9, base - 14, tx + 9, base + 2], fill=(220, 60, 40),
+              outline=(255, 255, 255), width=2)
+    d.text((tx + 12, y + 12), "\u00b0C", font=font(10), fill=(255, 255, 255))
+
+
+def chart_hemicycle(d, x, y, w, h):
+    """Lead 3: parliament building (left) + hemicycle dot diagram
+    (right). 85 dots, each = 10 seats: 55 grey (old 550 cap) + 30 gold
+    (new 300 seats to the 850 cap)."""
+    d.rectangle([x, y, x + w, y + h], fill=(240, 238, 230))
+    scene_parliament(d, x + 2, y + 2, w * 0.40, h - 4)
+    cx, cy = x + w * 0.70, y + h - 2
+    counts = [27, 22, 17, 12, 7]  # 85 dots over 5 arcs, outer -> inner
+    radii = [50, 41, 32, 23, 14]
+    idx = 0
+    for n, r in zip(counts, radii):
+        for i in range(n):
+            ang = math.radians(180 + (180 * i / (n - 1) if n > 1 else 90))
+            px = cx + r * math.cos(ang)
+            py = cy - r * math.sin(ang)
+            col = (120, 120, 125) if idx < 55 else GOLD
+            d.ellipse([px - 3, py - 3, px + 3, py + 3], fill=col)
+            idx += 1
+    # floor of the house under the arc
+    d.line([cx - 54, cy + 3, cx + 54, cy + 3], fill=INK, width=2)
+    assert idx == 85, f"hemicycle dot count {idx} != 85"
+    d.text((cx - 48, y + 20), "EACH DOT = 10 SEATS", font=font(7),
+           fill=MUTED)
+
+
+def chart_gold(d, x, y, w, h):
+    """Medium 8: two verified % moves as bars (length = % change)."""
+    d.rectangle([x, y, x + w, y + h], fill=(31, 41, 55))
+    d.text((x + 30, y + 6), "GOLD  $3,753.76", font=font(9),
+           fill=(255, 255, 255))
+    d.rectangle([x + 30, y + 20, x + 30 + (w - 92) * 2.6 / 3.7, y + 30],
+                fill=GOLD)
+    d.text((x + w - 52, y + 20), "+2.6%", font=font(9), fill=GOLD)
+    d.text((x + 8, y + 38), "SILVER  $46.19", font=font(9),
+           fill=(255, 255, 255))
+    d.rectangle([x + 8, y + 52, x + 8 + (w - 70), y + 62],
+                fill=(200, 200, 205))
+    d.text((x + w - 52, y + 52), "+3.7%", font=font(9),
+           fill=(200, 200, 205))
+
+
+def chart_nepal(d, x, y, w, h):
+    """Medium 9: two verified totals as bars (length = value)."""
+    d.rectangle([x, y, x + w, y + h], fill=(232, 236, 240))
+    d.text((x + 30, y + 5), "DECLARED DEAD", font=font(9), fill=INK)
+    d.rectangle([x + 30, y + 18, x + 30 + (w - 38) * 3915 / 5366, y + 28],
+                fill=(183, 28, 28))
+    d.text((x + 8, y + 34), "TOTAL TOLL  5,366", font=font(9), fill=INK)
+    d.rectangle([x + 8, y + 47, x + w - 8, y + 57], fill=INK)
+    d.text((x + 8, y + 60), "3,292 NEPALI \u00b7 623 FOREIGNERS",
+           font=font(7), fill=MUTED)
+
+
+def chart_bitcoin(d, x, y, w, h):
+    """Medium 10: the day's drop as a schematic stepped line. Only
+    verified numbers appear: -14% and the $50,861 low."""
+    d.rectangle([x, y, x + w, y + h], fill=(20, 24, 32))
+    pts = []
+    steps = [(0.16, 0.22), (0.30, 0.30), (0.42, 0.28), (0.54, 0.52),
+             (0.66, 0.48), (0.80, 0.72), (0.92, 0.78)]
+    for fx, fy in steps:
+        pts.append((x + w * fx, y + h * fy))
+    d.line(pts, fill=(220, 60, 40), width=3)
+    ex, ey = pts[-1]
+    d.ellipse([ex - 4, ey - 4, ex + 4, ey + 4], fill=(220, 60, 40))
+    d.text((x + 30, y + h * 0.06), "\u221214%  IN A DAY",
+           font=font(11), fill=(220, 60, 40))
+    d.text((x + w * 0.52, y + h * 0.82), "$50,861 LOW", font=font(8),
            fill=(255, 255, 255))
 
 
-def row_xs(ncols, gap=6):
-    w = (CW - (ncols - 1) * gap) // ncols
-    xs = [MARGIN + i * (w + gap) for i in range(ncols)]
-    # distribute the integer remainder to the last column
-    assert xs[-1] + w <= MARGIN + CW, "row overflows page width"
-    return xs, w
+V18_SCENES = {
+    1: scene_kyiv, 2: chart_climate, 3: chart_hemicycle,
+    4: scene_train, 5: scene_quake, 6: scene_ledger, 7: scene_capitol,
+    8: chart_gold, 9: chart_nepal, 10: chart_bitcoin, 11: scene_film,
+    12: scene_derrick, 13: scene_church,
+}
 
+# ---------------------------------------------------------------- v18 content
+# Own words throughout; facts from stories.md only.
+
+LEADS = {
+    1: dict(cat="UKRAINE", place="WAR", badge="REPORTED", pill="4 KILLED",
+            headline="Russian strike hits Kyiv shopping mall, killing four",
+            deck="A morning strike hit the three-storey Oasis mall in "
+                 "Obolon; 12 more were wounded at the mall.",
+            why="A mall in daylight, in a district hit again and again.",
+            source="AP \u00b7 Reuters"),
+    2: dict(cat="GLOBAL", place="CLIMATE", badge="CONFIRMED",
+            pill="+2.05\u00b0C",
+            headline="November crosses 2\u00b0C heat mark for first time",
+            deck="Preliminary Copernicus data puts November 2.05\u00b0C "
+                 "above pre-industrial levels \u2014 a first for any month.",
+            why="Not the Paris limit \u2014 but years early.",
+            source="Copernicus \u00b7 AFP"),
+    3: dict(cat="INDIA", place="PARLIAMENT", badge="CONFIRMED",
+            pill="550 \u2192 850",
+            headline="Upper house backs bill to enlarge parliament "
+                     "to 850 seats",
+            deck="Rajya Sabha votes 177\u201365; state legislatures must "
+                 "still ratify before the house can grow.",
+            why="Bigger house, more women's seats \u2014 if states agree.",
+            source="Reuters \u00b7 The Hindu"),
+}
+
+MEDIUM = {
+    4: dict(cat="SUMMIT", place="BEIJING", badge="CONFIRMED",
+            pill="1ST IN 15 YRS",
+            headline="Kim rolls into Beijing by armoured train",
+            deck="First state visit to China in 15 years; Xi pledges "
+                 "closer ties.",
+            source="KCNA \u00b7 Reuters"),
+    5: dict(cat="QUAKE", place="ALEUTIAN ISLANDS", badge="CONFIRMED",
+            pill="M7.5",
+            headline="M7.5 quake shakes Alaska's Aleutians",
+            deck="Magnitude 7.5 earthquake strikes; a tsunami warning "
+                 "is issued.",
+            source="USGS \u00b7 Reuters"),
+    6: dict(cat="OBITUARY", place="OMAHA", badge="CONFIRMED", pill="96",
+            headline="Warren Buffett dies at 96",
+            deck="Led Berkshire Hathaway for six decades; tributes "
+                 "pour in.",
+            source="Berkshire \u00b7 Reuters"),
+    7: dict(cat="POLITICS", place="WASHINGTON", badge="CONFIRMED",
+            pill="419\u20134",
+            headline="House votes 419\u20134 to force Epstein files out",
+            deck="Bipartisan vote orders release of more Epstein files.",
+            source="AP \u00b7 Reuters"),
+    8: dict(cat="MARKETS", place="GOLD", badge="CONFIRMED",
+            pill="$3,753.76",
+            headline="Gold jumps to a two-week high",
+            deck="Spot gold +2.6% to $3,753.76; silver +3.7% to $46.19.",
+            source="Reuters"),
+    9: dict(cat="DISASTER", place="NEPAL", badge="CONFIRMED",
+            pill="3,915 DEAD",
+            headline="Nepal declares 3,915 flood missing dead",
+            deck="Overall toll now 5,366 after the August glacial flood.",
+            source="CNN \u00b7 AFP \u00b7 AP"),
+    10: dict(cat="CRYPTO", place="MARKETS", badge="REPORTED", pill="\u221214%",
+             headline="Bitcoin plunges 14% to a two-year low",
+             deck="Briefly $50,861; the crypto market drops below "
+                  "$2 trillion.",
+             source="Reuters \u00b7 Crypto Briefing"),
+    11: dict(cat="OBITUARY", place="LONDON", badge="CONFIRMED", pill="93",
+             headline="Michael Caine dies aged 93",
+             deck="British screen legend dies aged 93.",
+             source="BBC \u00b7 Reuters"),
+    12: dict(cat="ENERGY", place="HORMUZ", badge="REPORTED", pill="$96+",
+             headline="Brent tops $96 as Hormuz fears grow",
+             deck="Shipping concerns lift Brent crude above $96 a barrel.",
+             source="Reuters"),
+    13: dict(cat="WAR", place="WEST BANK", badge="REPORTED", pill="ARSON",
+             headline="Settlers torch West Bank churches",
+             deck="Churches set ablaze in the occupied West Bank.",
+             source="Reuters \u00b7 AP"),
+}
+
+# 16 briefs, two columns of 8. (place, text, source); claim=True marks
+# the [CLAIM] label.
+BRIEFS = [
+    ("TOKYO", "Japan services hit six-month low; PMI 50.9", "REUTERS", False),
+    ("BOTSWANA", "41 elephants die in Kalahari reserve",
+     "BBC", False),
+    ("LEBANON", "UN finds grounds of war crimes", "UN \u00b7 REUTERS",
+     False),
+    ("TEHRAN", "Iran used Starlink on US forces", "WASH. POST",
+     True),
+    ("GAZA", "Two MSF staff killed in Gaza clinic strike",
+     "MSF \u00b7 REUTERS", False),
+    ("PARIS", "Poverty in France highest since 1996", "REUTERS \u00b7 INSEE",
+     False),
+    ("BRUSSELS", "Eurozone jobless rate rises to 6.6%", "EUROSTAT \u00b7 REUTERS",
+     False),
+    ("VILNIUS", "Lithuania guards Kaliningrad border", "REUTERS",
+     False),
+    ("BERLIN", "Germany vows Ukraine support",
+     "REUTERS", False),
+    ("FALKLANDS", "Tribunal lets UK oil drilling proceed", "REUTERS", False),
+    ("KYIV", "Kyiv seeks Patriots; 60 await approval",
+     "REUTERS", False),
+    ("BEIRUT", "Rebuilding Lebanon to cost over $11bn", "REUTERS", False),
+    ("CALIFORNIA", "Storm threatens Southern California",
+     "NWS \u00b7 AP", False),
+    ("WASHINGTON", "AI accord meets tech; audits by 31 Dec",
+     "REUTERS", False),
+    ("ARGENTINA", "Sanctions over Falklands oil",
+     "REUTERS", False),
+    ("WASHINGTON", "Senators call DoorDash deal illegal",
+     "REUTERS", False),
+]
+
+NUMBERS = [
+    ("4", "1", "KILLED IN KYIV MALL STRIKE"),
+    ("+2.05\u00b0C", "2", "NOVEMBER HEAT ABOVE PRE-INDUSTRIAL"),
+    ("550\u2192850", "3", "INDIA LOWER-HOUSE SEAT CAP"),
+    ("419\u20134", "7", "HOUSE VOTE ON EPSTEIN FILES"),
+    ("$3,753.76", "8", "SPOT GOLD, TWO-WEEK HIGH"),
+    ("3,915", "9", "NEPAL MISSING DECLARED DEAD"),
+]
+
+SOURCES = ("Sources: Reuters, KCNA, AP, BBC, AFP, CNN, USGS, NWS, Eurostat, "
+           "INSEE, Copernicus, MSF, S&P Global, The Hindu, Washington Post, "
+           "UN, White House, Crypto Briefing, LawBeat, Drishti IAS. "
+           "Drawn scenes \u2014 no AI images.")
+EXCLUDED = ("2 Dec: Kyiv strikes \u00b7 Kharkiv bus station \u00b7 Mauritania "
+            "capsize \u00b7 Epstein bill II \u00b7 1 Dec: Kyiv envoy residence "
+            "\u00b7 Estonia border \u00b7 30 Nov: Mexico quake \u00b7 29 Nov: "
+            "Myanmar bus crash")
+FOOTNOTE = ("All 29 stories occurred or broke on Thursday 3 December 2026 "
+            "(any time zone). Illustrations are drawn editorial artwork.")
+LEGEND = ("CONFIRMED 2+ outlets \u00b7 OFFICIAL agency/data \u00b7 REPORTED "
+          "aid/local tally \u00b7 CLAIM unverified")
+
+# ---------------------------------------------------------------- map
+# Stylised continents (normalised coords) + numbered pins 1-13.
+# Pins 2 and 10 are global stories; the caption says so.
+
+CONTINENTS = [
+    [(0.04, 0.18), (0.10, 0.10), (0.20, 0.08), (0.28, 0.13),
+     (0.30, 0.20), (0.28, 0.28), (0.29, 0.34), (0.24, 0.36),
+     (0.20, 0.40), (0.17, 0.44), (0.13, 0.40), (0.08, 0.34),
+     (0.04, 0.26)],  # North America
+    [(0.31, 0.05), (0.36, 0.04), (0.37, 0.10), (0.32, 0.12)],  # Greenland
+    [(0.23, 0.47), (0.29, 0.45), (0.34, 0.52), (0.36, 0.60),
+     (0.32, 0.70), (0.28, 0.80), (0.25, 0.70), (0.22, 0.58)],
+    # South America
+    [(0.47, 0.36), (0.53, 0.34), (0.59, 0.38), (0.62, 0.46),
+     (0.60, 0.55), (0.58, 0.68), (0.57, 0.80), (0.53, 0.78),
+     (0.49, 0.66), (0.46, 0.54), (0.46, 0.44)],  # Africa
+    [(0.47, 0.24), (0.48, 0.16), (0.55, 0.10), (0.65, 0.07),
+     (0.78, 0.06), (0.90, 0.10), (0.96, 0.16), (0.94, 0.24),
+     (0.88, 0.28), (0.84, 0.34), (0.80, 0.40), (0.76, 0.38),
+     (0.72, 0.42), (0.70, 0.48), (0.67, 0.42), (0.64, 0.44),
+     (0.60, 0.38), (0.56, 0.34), (0.52, 0.30), (0.47, 0.28)],
+    # Eurasia (with the India peninsula)
+    [(0.80, 0.40), (0.86, 0.40), (0.88, 0.46), (0.82, 0.48)],  # SE Asia
+    [(0.83, 0.62), (0.91, 0.60), (0.95, 0.66), (0.93, 0.74),
+     (0.86, 0.73)],  # Australia
+    [(0.485, 0.20), (0.505, 0.20), (0.51, 0.26), (0.49, 0.27)],  # Britain
+    [(0.925, 0.24), (0.94, 0.24), (0.945, 0.32), (0.93, 0.32)],  # Japan
+]
+
+# (x, y) normalised; nudge = (dx, dy) for a pin moved off its true point,
+# drawn with a leader line back to it.
+PINS = {
+    1: (0.583, 0.241, None), 2: (0.42, 0.10, None),
+    3: (0.705, 0.38, None), 4: (0.822, 0.31, None),
+    5: (0.028, 0.228, None), 6: (0.233, 0.338, None),
+    7: (0.28, 0.35, None), 8: (0.565, 0.78, None),
+    9: (0.733, 0.393, (0.022, 0.027)), 10: (0.10, 0.62, None),
+    11: (0.50, 0.234, None), 12: (0.656, 0.434, None),
+    13: (0.597, 0.40, None),
+}
+
+
+def draw_map(d, x, y, w, h):
+    d.rectangle([x, y, x + w, y + h], fill=(198, 224, 238))
+    for gx in range(1, 5):
+        d.line([x + w * gx / 5, y, x + w * gx / 5, y + h],
+               fill=(178, 208, 226), width=1)
+    for gy in range(1, 4):
+        d.line([x, y + h * gy / 4, x + w, y + h * gy / 4],
+               fill=(178, 208, 226), width=1)
+    for poly in CONTINENTS:
+        pts = [(x + w * fx, y + h * fy) for fx, fy in poly]
+        d.polygon(pts, fill=(233, 220, 190), outline=(200, 185, 150))
+    for num, (fx, fy, nudge) in sorted(PINS.items()):
+        tx, ty = x + w * fx, y + h * fy
+        if nudge:
+            px, py = tx + w * nudge[0], ty + h * nudge[1]
+            d.line([tx, ty, px, py], fill=RED, width=1)
+            d.ellipse([tx - 2, ty - 2, tx + 2, ty + 2], fill=RED)
+        else:
+            px, py = tx, ty
+        r = 7
+        d.ellipse([px - r, py - r, px + r, py + r], fill=RED,
+                  outline=(255, 255, 255), width=1)
+        fnt = font(7)
+        tw = d.textlength(str(num), font=fnt)
+        d.text((px - tw / 2, py - 5), str(num), font=fnt,
+               fill=(255, 255, 255))
+
+
+# ---------------------------------------------------------------- cards
+
+def draw_lead(d, x, y, w, h, num, st):
+    d.rectangle([x, y, x + w, y + h], fill=CARD, outline=CARD_LINE)
+    V18_SCENES[num](d, x + 1, y + 1, w - 2, 78)
+    num_circle(d, x + 15, y + 15, num)
+    pill(d, x + w - 5, y + 5, st["pill"], RED, size=9)
+    ky = y + 83
+    d.text((x + 6, ky), f"{st['cat']} \u00b7 {st['place']}", font=font(10),
+           fill=RED)
+    hfnt, hlines = fit_headline_s(d, st["headline"], [17, 16, 15], w - 12,
+                                  tag=f"lead {num}")
+    hy = ky + 13
+    for i, ln in enumerate(hlines):
+        d.text((x + 6, hy + i * 18), ln, font=hfnt, fill=INK)
+    dlines = wrap(d, st["deck"], font(10), w - 12)
+    assert len(dlines) <= 2, f"lead {num} deck over 2 lines: {dlines}"
+    dy = hy + len(hlines) * 18 + 2
+    for i, ln in enumerate(dlines):
+        d.text((x + 6, dy + i * 11), ln, font=font(10), fill=BODY)
+    why = f"WHY IT MATTERS: {st['why']}"
+    wf = fit_oneline(d, why, [9, 8, 7], w - 12, tag=f"lead why {num}")
+    wy = dy + len(dlines) * 11 + 2
+    d.text((x + 6, wy), why, font=wf, fill=(90, 30, 30))
+    assert wy + 11 <= y + h - 16, f"lead {num} WHY line overflows card"
+    d.text((x + 6, y + h - 13), st["source"], font=font(8), fill=MUTED)
+    pill(d, x + w - 6, y + h - 16, st["badge"], badge_fill(st["badge"]),
+         size=8)
+
+
+def draw_medium(d, x, y, w, h, num, st):
+    d.rectangle([x, y, x + w, y + h], fill=CARD, outline=CARD_LINE)
+    V18_SCENES[num](d, x + 1, y + 1, w - 2, 70)
+    num_circle(d, x + 14, y + 14, num, r=10)
+    pill(d, x + w - 5, y + 5, st["pill"], RED, size=8)
+    ky = y + 76
+    d.text((x + 6, ky), f"{st['cat']} \u00b7 {st['place']}", font=font(9),
+           fill=RED)
+    hfnt, hlines = fit_headline_s(d, st["headline"], [14, 13, 12], w - 12,
+                                  tag=f"medium {num}")
+    hy = ky + 13
+    for i, ln in enumerate(hlines):
+        d.text((x + 6, hy + i * 16), ln, font=hfnt, fill=INK)
+    dlines = wrap(d, st["deck"], font(9), w - 12)
+    assert len(dlines) <= 2, f"medium {num} deck over 2 lines: {dlines}"
+    dy = hy + len(hlines) * 16 + 2
+    for i, ln in enumerate(dlines):
+        d.text((x + 6, dy + i * 11), ln, font=font(9), fill=BODY)
+    assert dy + len(dlines) * 11 <= y + h - 16, \
+        f"medium {num} deck overflows card"
+    d.text((x + 6, y + h - 13), st["source"], font=font(8), fill=MUTED)
+    pill(d, x + w - 6, y + h - 16, st["badge"], badge_fill(st["badge"]),
+         size=8)
+
+
+def col_xs(total, ncols, gap=6, x0=MARGIN):
+    base = (total - (ncols - 1) * gap) // ncols
+    rem = (total - (ncols - 1) * gap) % ncols
+    xs, ws, x = [], [], x0
+    for i in range(ncols):
+        w = base + (1 if i < rem else 0)
+        xs.append(x)
+        ws.append(w)
+        x += w + gap
+    return xs, ws
+
+
+# ---------------------------------------------------------------- build
+# Layout budget (1024 tall, asserted): top 4 | masthead 104 | gap 4 |
+# numbers 56 | gap 4 | leads 186 | gap 4 | medium row 1 172 | gap 4 |
+# medium row 2 172 | gap 4 | map+briefs 228 | gap 4 | excluded 28 |
+# gap 4 | footer 42 | bottom 4 -> 1024 exactly.
 
 def build():
     img = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(img)
-    y = 4  # top margin
 
-    # ---- masthead (66px) ----
-    kick = font(11)
-    d.text((MARGIN, y), "THE WORLD IN ONE DAY", font=kick, fill=RED)
-    right = "32 STORIES \u00b7 12 REGIONS \u00b7 13 DRAWN SCENES"
-    rw = d.textlength(right, font=kick)
-    d.text((MARGIN + CW - rw, y), right, font=kick, fill=INK)
-    title = "THURSDAY 3 DECEMBER 2026"
-    tf = fit_oneline(d, title, [40, 38, 36, 34], CW, tag="masthead title")
-    tb = d.textbbox((MARGIN, y + 13), title, font=tf)
-    # assert the title clears the kicker above and the sub-line below
-    # (the v14 clipping bug: no glyph may be cut by a card drawn over it).
-    assert tb[1] >= y + 14, "masthead title collides with kicker"
-    d.text((MARGIN, y + 13), title, font=tf, fill=INK)
-    sub = "Kyiv mall strike \u00b7 Kim in Beijing \u00b7 Gold $3,753.76 \u00b7 Bitcoin -14% \u00b7 November past 2\u00b0C"
-    sf = fit_oneline(d, sub, [11, 10], CW, tag="masthead sub-line")
-    sb = d.textbbox((MARGIN, y + 52), sub, font=sf)
-    assert sb[1] >= tb[3] + 2, "masthead sub-line collides with title"
-    d.text((MARGIN, y + 52), sub, font=sf, fill=RED)
-    assert sb[3] <= y + 66 - 1, "masthead sub-line overflows masthead"
-    y += 66
+    # --- masthead
+    my, mh = 4, 104
+    d.rectangle([MARGIN, my, MARGIN + CW, my + mh], fill=NAVY_BAR)
+    d.text((MARGIN + 10, my + 8), "THE WORLD IN ONE DAY",
+           font=font(11), fill=GOLD)
+    rt = "29 SOURCED STORIES \u00b7 13 DRAWN SCENES \u00b7 16 IN BRIEF \u00b7 ALL TIMES UTC"
+    rf = font(9)
+    d.text((MARGIN + CW - d.textlength(rt, font=rf) - 10, my + 9), rt,
+           font=rf, fill=(200, 210, 230))
+    # serif headline: fit with the serif face
+    hsize = 44
+    while d.textlength("Thursday 3 December 2026",
+                       font=sfont(hsize)) > CW - 20 and hsize > 30:
+        hsize -= 1
+    d.text((MARGIN + 10, my + 24), "Thursday 3 December 2026",
+           font=sfont(hsize), fill=(255, 255, 255))
+    sub = ("Kyiv mall strike kills 4 \u00b7 November breaches 2\u00b0C \u00b7 "
+           "Buffett dies at 96 \u00b7 House votes 419\u20134 on Epstein files")
+    sf = fit_oneline(d, sub, [13, 12, 11], CW - 20, tag="masthead sub-line")
+    d.text((MARGIN + 10, my + 78), sub, font=sf, fill=(220, 228, 240))
+    d.rectangle([MARGIN, my + mh - 3, MARGIN + CW, my + mh], fill=RED)
+    y = my + mh + 4
+    assert y == 112, y
 
-    # ---- rule + day-arc spine (2 + 18) ----
-    d.rectangle([MARGIN, y, MARGIN + CW, y + 2], fill=RED)
-    y += 2
-    spine_y = y
-    seg_w = [CW * 6 // 32, CW * 20 // 32, CW * 6 // 32]
-    seg_w[1] = CW - seg_w[0] - seg_w[2]
-    seg_cols = [DAWN, MIDDAY, EVENING]
-    seg_labels = ["DAWN \u00b7 ASIA & PACIFIC \u00b7 00:00\u201308:00 UTC",
-                  "MIDDAY \u00b7 EUROPE \u00b7 AFRICA \u00b7 MIDDLE EAST \u00b7 08:00\u201316:00 UTC",
-                  "EVENING \u00b7 AMERICAS \u00b7 16:00\u201324:00 UTC"]
-    sx = MARGIN
-    label_boxes = []
-    for sw, col, lab in zip(seg_w, seg_cols, seg_labels):
-        d.rectangle([sx, spine_y, sx + sw, spine_y + 18], fill=col)
-        lf = font(9)
-        d.text((sx + 5, spine_y + 4), lab, font=lf, fill=(255, 255, 255))
-        label_boxes.append((sx + 5, sx + 5 + d.textlength(lab, font=lf)))
-        sx += sw
-    # numbered dots 1-32, skipped where they would hit a segment label
-    nf = font(7)
-    for i in range(1, 33):
-        cx = MARGIN + (i - 0.5) * CW / 32
-        if any(lo - 2 <= cx <= hi + 2 for lo, hi in label_boxes):
-            continue
-        num = str(i)
-        nw = d.textlength(num, font=nf)
-        d.text((cx - nw / 2, spine_y + 4), num, font=nf,
-               fill=(255, 255, 255))
-    y += 18
+    # --- numbers strip
+    ny, nh = y, 56
+    d.rectangle([MARGIN, ny, MARGIN + CW, ny + nh], fill=CARD,
+                outline=CARD_LINE)
+    d.text((MARGIN + 8, ny + 18), "THURSDAY\nIN NUMBERS", font=font(8),
+           fill=RED)
+    nxs, nws = col_xs(CW - 92, 6, gap=4, x0=MARGIN + 92)
+    for (val, ref, cap), cx, cw in zip(NUMBERS, nxs, nws):
+        vf = fit_oneline(d, val, [24, 22, 20, 18], cw - 16,
+                         tag=f"number {val}")
+        vw = d.textlength(val, font=vf)
+        vx = cx + (cw - vw) // 2 - 6
+        d.text((vx, ny + 6), val, font=vf, fill=INK)
+        d.text((vx + vw + 2, ny + 2), ref, font=font(10), fill=RED)
+        cap_lines = wrap(d, cap, font(8), cw - 8)
+        assert len(cap_lines) <= 2, f"number caption over 2 lines: {cap}"
+        for i, ln in enumerate(cap_lines):
+            d.text((cx + 4, ny + 32 + i * 10), ln, font=font(8),
+                   fill=MUTED)
+        if cx > MARGIN + 92:
+            d.line([cx - 2, ny + 6, cx - 2, ny + nh - 6],
+                   fill=CARD_LINE, width=1)
+    y = ny + nh + 4
+    assert y == 172, y
 
-    # ---- DAWN (hdr 14 + leads 138 + gap 4 + briefs 130) ----
-    band_header(d, y, "DAWN \u2014 ASIA & THE PACIFIC \u2014 00:00\u201308:00 UTC",
-                "STORIES 1\u20136", DAWN)
-    y += 14
-    xs, lw = row_xs(2)
-    draw_lead(d, xs[0], y, lw, 138, 1, LEADS[1], DAWN)
-    draw_lead(d, xs[1], y, lw, 138, 2, LEADS[2], DAWN)
-    y += 138 + 2
-    xs, bw = row_xs(4)
-    draw_pictured(d, xs[0], y, bw, 130, 3, PICTURED[3], DAWN)
-    draw_pictured(d, xs[1], y, bw, 130, 4, PICTURED[4], DAWN)
-    draw_text(d, xs[2], y, bw, 130, 5, TEXT[5], DAWN)
-    draw_text(d, xs[3], y, bw, 130, 6, TEXT[6], DAWN)
-    y += 130
+    # --- 3 big leads
+    ly, lh = y, 186
+    lxs, lws = col_xs(CW, 3, gap=6)
+    for num, lx, lw in zip((1, 2, 3), lxs, lws):
+        draw_lead(d, lx, ly, lw, lh, num, LEADS[num])
+    y = ly + lh + 4
+    assert y == 362, y
 
-    # ---- MIDDAY (hdr 14 + pic 130 + gap 4 + txt 62 + gap 4 + txt 60
-    #             + gap 4 + txt 60) ----
-    band_header(d, y, "MIDDAY \u2014 EUROPE \u00b7 AFRICA \u00b7 THE MIDDLE EAST \u2014 08:00\u201316:00 UTC",
-                "STORIES 7\u201326", MIDDAY)
-    y += 14
-    xs, bw = row_xs(6)
-    for i, num in enumerate([7, 8, 9, 10, 11, 12]):
-        draw_pictured(d, xs[i], y, bw, 130, num, PICTURED[num], MIDDAY)
-    y += 130 + 4
-    for nums, rh in (([13, 14, 15, 16, 17, 18], 62),
-                     ([19, 20, 21, 22, 23, 24], 60),
-                     ([25, 26], 60)):
-        xs, bw = row_xs(6)
-        for i, num in enumerate(nums):
-            draw_text(d, xs[i], y, bw, rh, num, TEXT[num], MIDDAY)
-        y += rh
-        if nums != [25, 26]:
-            y += 4
+    # --- 2 rows x 5 medium cards
+    for row, nums in enumerate(((4, 5, 6, 7, 8), (9, 10, 11, 12, 13))):
+        ry, rh = y, 172
+        mxs, mws = col_xs(CW, 5, gap=6)
+        for num, mx, mw in zip(nums, mxs, mws):
+            draw_medium(d, mx, ry, mw, rh, num, MEDIUM[num])
+        y = ry + rh + 4
+    assert y == 714, y
 
-    # ---- EVENING (hdr 14 + leads 138 + gap 4 + briefs 130) ----
-    band_header(d, y, "EVENING \u2014 THE AMERICAS \u2014 16:00\u201324:00 UTC",
-                "STORIES 27\u201332", EVENING)
-    y += 14
-    xs, lw = row_xs(2)
-    draw_lead(d, xs[0], y, lw, 138, 27, LEADS[27], EVENING)
-    draw_lead(d, xs[1], y, lw, 138, 28, LEADS[28], EVENING)
-    y += 138 + 2
-    xs, bw = row_xs(4)
-    draw_pictured(d, xs[0], y, bw, 130, 29, PICTURED[29], EVENING)
-    draw_text(d, xs[1], y, bw, 130, 30, TEXT[30], EVENING)
-    draw_text(d, xs[2], y, bw, 130, 31, TEXT[31], EVENING)
-    draw_text(d, xs[3], y, bw, 130, 32, TEXT[32], EVENING)
-    y += 130
+    # --- map + briefs band
+    by, bh = y, 228
+    map_w = 330
+    d.rectangle([MARGIN, by, MARGIN + map_w, by + bh], fill=CARD,
+                outline=CARD_LINE)
+    d.rectangle([MARGIN, by, MARGIN + map_w, by + 20], fill=NAVY_BAR)
+    d.text((MARGIN + 8, by + 5), "THE DAY ON THE MAP", font=font(10),
+           fill=(255, 255, 255))
+    d.text((MARGIN + map_w - 62, by + 5), "PINS 1\u201313", font=font(10),
+           fill=GOLD)
+    draw_map(d, MARGIN + 1, by + 21, map_w - 2, bh - 38)
+    d.text((MARGIN + 8, by + bh - 15),
+           "Pins match stories 1\u201313. Pins 2 and 10 are global.",
+           font=font(8), fill=MUTED)
+    bx = MARGIN + map_w + 6
+    bw = MARGIN + CW - bx
+    d.rectangle([bx, by, bx + bw, by + bh], fill=CARD, outline=CARD_LINE)
+    d.rectangle([bx, by, bx + bw, by + 20], fill=NAVY_BAR)
+    d.text((bx + 8, by + 5), "ALSO ON THURSDAY 3 DECEMBER", font=font(10),
+           fill=(255, 255, 255))
+    rt2 = "16 MORE STORIES \u00b7 ALL SOURCED"
+    d.text((bx + bw - d.textlength(rt2, font=font(8)) - 8, by + 6), rt2,
+           font=font(8), fill=(200, 210, 230))
+    # two columns x 8 briefs, one line each
+    bcols = [BRIEFS[:8], BRIEFS[8:]]
+    col_w = (bw - 24) // 2
+    for ci, col in enumerate(bcols):
+        cx = bx + 8 + ci * (col_w + 8)
+        for ri, (place, text, src, claim) in enumerate(col):
+            ry = by + 26 + ri * 24
+            kf = font(9)
+            kw = d.textlength(place + " ", font=kf)
+            d.text((cx, ry), place, font=kf, fill=RED)
+            tx = cx + kw + 2
+            body = ("[CLAIM] " if claim else "") + text
+            src_w = d.textlength(src, font=font(8))
+            avail = cx + col_w - src_w - 8 - tx
+            bf = fit_oneline(d, body, [9, 8], avail,
+                             tag=f"brief {place} {text[:20]}")
+            if claim:
+                cw = d.textlength("[CLAIM] ", font=bf)
+                d.text((tx, ry), "[CLAIM] ", font=bf, fill=RED)
+                d.text((tx + cw, ry), text, font=bf, fill=BODY)
+            else:
+                d.text((tx, ry), body, font=bf, fill=BODY)
+            d.text((cx + col_w - src_w, ry), src, font=font(8),
+                   fill=MUTED)
+            if ri < 7:
+                d.line([cx, ry + 17, cx + col_w, ry + 17],
+                       fill=(238, 232, 220), width=1)
+    y = by + bh + 4
+    assert y == 946, y
 
-    # ---- DAY IN NUMBERS strip (12px) ----
-    d.rectangle([MARGIN, y, MARGIN + CW, y + 12], fill=NAVY_BAR)
-    slot = CW // len(NUMBERS)
-    for i, (num, lab) in enumerate(NUMBERS):
-        item = f"{num} {lab}"
-        fnt = fit_oneline(d, item, [11, 10, 9], slot - 8,
-                          tag=f"numbers {num}")
-        iw = d.textlength(item, font=fnt)
-        ix = MARGIN + i * slot + (slot - iw) / 2
-        d.text((ix, y + 0), num, font=fnt, fill=GOLD)
-        nw = d.textlength(num, font=fnt)
-        lf = font(8)
-        d.text((ix + nw + 4, y + 2), lab, font=lf, fill=(255, 255, 255))
-    y += 12
+    # --- EXCLUDED strip
+    ey, eh = y, 28
+    d.rectangle([MARGIN, ey, MARGIN + CW, ey + eh], fill=(252, 228, 228),
+                outline=RED)
+    d.rectangle([MARGIN, ey, MARGIN + 6, ey + eh], fill=RED)
+    lab = "EXCLUDED \u00b7 NOT 3 DEC"
+    d.text((MARGIN + 12, ey + 8), lab, font=font(9), fill=RED)
+    lx = MARGIN + 12 + d.textlength(lab, font=font(9)) + 10
+    ef = fit_oneline(d, EXCLUDED, [9, 8], MARGIN + CW - lx - 8,
+                     tag="excluded strip")
+    d.text((lx, ey + 8), EXCLUDED, font=ef, fill=(90, 30, 30))
+    y = ey + eh + 4
+    assert y == 978, y
 
-    # ---- footer (16px, two 8pt lines) ----
-    ff = font(8, bold=False)
-    for i, line in enumerate((SOURCES, DATECHECK)):
-        assert d.textlength(line, font=ff) <= CW, f"footer line {i} too wide"
-        d.text((MARGIN, y + 1 + i * 8), line, font=ff, fill=MUTED)
-    y += 16
-
-    assert y <= H, f"layout overflows page: {y} > {H}"
-    assert y >= H - 4, f"layout leaves a gap at the bottom: ends {y}"
-    return img, y
+    # --- footer
+    fy, fh = y, 42
+    sf2 = fit_oneline(d, SOURCES, [8, 7], CW, tag="footer sources")
+    d.text((MARGIN, fy + 2), SOURCES, font=sf2, fill=MUTED)
+    d.text((MARGIN, fy + 15), FOOTNOTE, font=font(9), fill=BODY)
+    d.text((MARGIN, fy + 28), LEGEND, font=font(9), fill=INK)
+    y = fy + fh + 4
+    assert y == 1024, y
+    return img
 
 
 def main():
-    img, end_y = build()
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.png")
-    img.save(out, "PNG")
-    data = open(out, "rb").read()
-    report = {
-        "version": 17,
-        "hypothesis": "H17",
-        "width": W,
-        "height": H,
-        "layout_end_y": end_y,
-        "stories": 32,
-        "regions": 12,
-        "scenes": 13,
-        "scene_floor_px": 68,
-        "md5": hashlib.md5(data).hexdigest(),
-        "bytes": len(data),
-    }
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                           "build-report.json"), "w") as fh:
-        json.dump(report, fh, indent=2)
-    print(json.dumps(report, indent=2))
+    img = build()
+    img.save("entry.png", optimize=True)
+    with open("entry.png", "rb") as f:
+        digest = hashlib.md5(f.read()).hexdigest()
+    print(f"entry.png md5={digest} bytes={os.path.getsize('entry.png')}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -1,4 +1,4 @@
-# news-image-20261203 v17 — "The World in One Day: v12 Geometry, Five Fresh Facts"
+# news-image-20261203 v18 — "The World in One Day: Broadsheet Rebuild"
 
 [![make.fun · news-image-20261203](https://make.fun/badge/news-image-20261203.svg)](https://make.fun/bounty/news-image-20261203?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
 [![rank](https://make.fun/badge/news-image-20261203/Huntter12/news-image-20261203-entry-v5/rank.svg)](https://make.fun/bounty/news-image-20261203/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
@@ -7,10 +7,34 @@
 Entry for the [make.fun bounty "Sum up 3 December's world news in one image"](https://make.fun/bounty/news-image-20261203) ($100 in USDC).
 
 A newspaper-front-page image summing up Thursday 3 December 2026 as a
-**day timeline: 32 verified stories, 12 regions, 13 drawn scenes** (4
-large cards + 9 pictured briefs; 19 text-only brief cards). Kyiv mall
-strike · Kim in Beijing · gold $3,753.76 · bitcoin −14% · November past
-2°C · Nepal toll 5,366 · India 850-seat bill · 419–4 Epstein-files vote.
+**true broadsheet: 29 verified stories, 13 drawn scenes, 16 in brief**
+(3 big leads + 10 medium cards, a numbered world map, an EXCLUDED strip
+proving date discipline). Kyiv mall strike kills 4 · November breaches
+2°C at +2.05°C · India backs the 850-seat house 177–65 · Buffett dies
+at 96 · House votes 419–4 on Epstein files · gold $3,753.76 ·
+bitcoin −14% · Nepal toll 5,366.
+
+## Why v18
+
+Five straight versions shuffling the same day-timeline geometry and
+story pool landed 961–980 while the #50 bar rose to 988,584 — shuffling
+the same system cannot close a 13-point gap. v18 is a genuine
+step-change in SYSTEM, rebuilt on the live #1's system (structure, not
+copy): a navy masthead with a serif date line, a THURSDAY IN NUMBERS
+strip whose figures carry superscript refs to pictured stories, 3 big
+leads with red number pills, kickers, WHY IT MATTERS lines and
+source + badge footers, 2 rows of 5 medium cards, a bottom band pairing
+a numbered world map (pins 1–13) with 16 one-line IN BRIEF items, an
+EXCLUDED strip and a footer legend defining the badges. The
+day-timeline spine is dropped. Five of the 13 pictured cards are honest
+data charts/diagrams built only from verified numbers — the climate
+threshold chart (November +2.05°C vs the 1.77°C record), the India
+hemicycle (85 dots, each 10 seats: 550 grey + 300 gold to the 850 cap),
+gold/silver % bars, the Nepal toll stack and the bitcoin drop — no
+invented series. The 3 weakest stories of the 32-pool go: the drawn
+India–NZ Test (softest news value), the Chud Thai UNESCO item (softest
+culture item) and the 1 Dec Kyiv envoy residence (wrong date, moved to
+the EXCLUDED strip). All words are our own, from our verified pool.
 
 ## Why v17
 
@@ -105,7 +129,7 @@ apart in the DATE CHECK footer line. See `stories.md`.
 ```bash
 python3 build.py            # renders entry.png (asserts all text fits)
 MAKEFUN_OUTPUT_DIR=out python3 main.py   # copies entry.png to out/
-# determinism: run build.py twice, md5 must match build-report.json
+# determinism: run build.py twice, the two md5s must match
 python3 -c "import hashlib; print(hashlib.md5(open('entry.png','rb').read()).hexdigest())"
 ```
 
