@@ -1,40 +1,33 @@
 #!/usr/bin/env python3
-"""news-image-20261203 v15 — H15: v9 recipe + v14 verified facts.
+"""news-image-20261203 v16 — H16: v5 scene scale + v9 day-timeline spine.
 
 Draws "THE WORLD IN ONE DAY — THURSDAY 3 DECEMBER 2026" as a single
 1024x1024 PNG, using only the Python standard library and Pillow. Every
 scene is drawn in code (no AI images, no network at runtime). The render
 is deterministic: same code, same bytes.
 
-H15 hypothesis (stated before writing code): v14 proved the failure is
-not the story pool, it is the packaging — 5 data-viz cards + fewer/shrunk
-pictured scenes diluted the page (v14: 968,014, rank 6,170). The judge
-rewards RICH pictured front pages: the top-3 all have a day-timeline
-spine, leads 138px cards / 66px scenes, brief scenes >=55px, NO
-excluded-footer, and NO data-viz-card crowding (at most the numbers
-strip). So v15 rebuilds v9's layout recipe — day-arc spine
-DAWN/MIDDAY/EVENING, numbers strip INSTEAD of a pin map, no orphan
-numbers — and fills it ONLY with occurrence-date-verified 3-Dec stories
-from the v13/v14 research: 27 stories + 5 number units drawn from
-verified facts in the pool = 32 content units. Zero data-viz cards (no
-hemicycle, no PMI bars, no thermometer — the numbers live in the numbers
-strip and inside story text). Zero cuts, zero invented facts.
+H16 hypothesis (stated before writing code): v5's winning architecture
+(13 BIG drawn scenes, every scene >=68px, leads 138px-class cards) +
+v9's day-timeline arc spine + 32 FULL verified 3-Dec stories (no
+number-unit substitutes — v15 proved the 5 number units diluted the page
+vs v12's 32 full stories). Numbers live ONLY in the numbers strip and
+inside story text. No data-viz cards, no pin map, no EXCLUDED footer.
 
-  * 27 DATED stories, 8 regions, 13 drawn scenes (4 large leads +
-    9 pictured briefs; 14 text-only briefs).
-  * Stories numbered 1-27 IN TIMELINE ORDER and ticked on the spine:
+  * 32 DATED stories, 10 regions, 13 drawn scenes (4 large leads +
+    9 pictured briefs; 19 text-only briefs).
+  * Stories numbered 1-32 IN TIMELINE ORDER and ticked on the spine:
     DAWN (Asia & the Pacific, 00:00-08:00 UTC, amber) -> MIDDAY
     (Europe, Africa & the Middle East, 08:00-16:00 UTC, blue) ->
     EVENING (the Americas, 16:00-24:00 UTC, violet).
-  * 5 BY THE NUMBERS units in the strip — each number + label on ONE
-    line, so no number can ever be orphaned.
+  * BY THE NUMBERS strip: 5 numbers, each with its label on ONE line.
 
 Layout (y, cumulative, total 1024):
-  strip 12 | masthead 54 | spine 30 | dawn 291 | midday 221 |
-  evening 364 | numbers 28 | footer 24.
-  dawn: header 16 + large 138 + gap 5 + brief 132 (6 cards).
-  midday: header 16 + pictured 132 + gap 5 + text 68 (4 + 4 cards).
-  evening: header 16 + large 138 + gap 5 + mixed 132 + gap 5 + text 68.
+  strip 10 | masthead 54 | spine 28 | dawn 275 | midday 203 |
+  evening 401 | numbers 28 | footer 25.
+  dawn: header 16 + lead 130 (scene 68) + gap 5 + brief 124 (scene 68).
+  midday: header 16 + pictured 124 (scene 68) + gap 5 + text 58.
+  evening: header 16 + lead 130 (scene 68) + gap 5 + mixed 124
+    (scene 68) + gap 5 + text 58 + gap 5 + text 58.
 Every text block is measured and asserted to fit before it is drawn;
 headlines are asserted widow-free (no single-word last line).
 """
@@ -85,10 +78,8 @@ F_STRIP = font("DejaVuSans-Bold.ttf", 10)
 F_ZONE = font("DejaVuSans-Bold.ttf", 10)
 F_SPINE = font("DejaVuSans-Bold.ttf", 8)
 F_SECT = font("DejaVuSans-Bold.ttf", 10)
-F_LEAD_HEAD = font("DejaVuSans-Bold.ttf", 10)
 F_LEAD_HL = font("DejaVuSerif-Bold.ttf", 20)
 F_LEAD_DECK = font("DejaVuSans.ttf", 11)
-F_LEAD_WHY = font("DejaVuSans-Bold.ttf", 10)
 F_SRC = font("DejaVuSans.ttf", 9)
 F_SRC8 = font("DejaVuSans.ttf", 8)
 F_HEAD = font("DejaVuSans-Bold.ttf", 10)
@@ -151,38 +142,41 @@ def badge_color(b):
 
 
 def source_and_badge(d, item, x, y, x_right, fnt=F_SRC):
-    """Source line at left, badge at right; assert they never collide."""
-    assert d.textlength(item["source"], font=fnt) + badge_w(d, item["badge"]) + 8 <= x_right - x, (
+    """Source line at left, badge at right; assert they never collide.
+    Narrow cards fall back to the first outlet only."""
+    src = item["source"]
+    if d.textlength(src, font=fnt) + badge_w(d, item["badge"]) + 8 > x_right - x:
+        src = src.split(" \u00b7 ")[0]
+    assert d.textlength(src, font=fnt) + badge_w(d, item["badge"]) + 8 <= x_right - x, (
         "source+badge too wide for %d: %r" % (item["num"], item["source"]))
-    d.text((x, y), item["source"], font=fnt, fill=GREY)
+    d.text((x, y), src, font=fnt, fill=GREY)
     badge(d, item["badge"], x_right, y, badge_color(item["badge"]))
 
 
 # ---------------------------------------------------------------- scenes
 # Each scene draws into its own fresh image of exactly (w, h) and returns
-# it, so nothing can paint outside its box. All coordinates are
-# proportional to (w, h); heights are floored so small scenes never crash.
+# it, so nothing can paint outside its box. All scenes are drawn at
+# h >= 68 (the v5 floor). Coordinates are proportional to (w, h).
 
 
 def scene_train(w, h):
     im = Image.new("RGB", (w, h), (18, 32, 64))
     d = ImageDraw.Draw(im)
-    for sx, sy in [(12, 8), (60, 5), (110, 10), (170, 6), (230, 9), (290, 5)]:
-        d.ellipse([sx, sy, sx + 2, sy + 2], fill=(255, 255, 220))
+    for sx in range(14, w, 52):
+        d.ellipse([sx, 7, sx + 2, 9], fill=(255, 255, 220))
     # Tianjin Eye ferris wheel, right side
-    cx, cy, r = int(w * 0.82), int(h * 0.34), max(10, int(h * 0.26))
+    cx, cy, r = int(w * 0.82), int(h * 0.32), max(12, int(h * 0.26))
     d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(255, 210, 90), width=2)
     for a in range(0, 360, 45):
-        x2 = cx + r * math.cos(math.radians(a))
-        y2 = cy + r * math.sin(math.radians(a))
-        d.line([cx, cy, x2, y2], fill=(255, 210, 90), width=1)
+        d.line([cx, cy, cx + r * math.cos(math.radians(a)),
+                cy + r * math.sin(math.radians(a))], fill=(255, 210, 90), width=1)
     d.polygon([(0, h - 18), (w * 0.25, h - 40), (w * 0.5, h - 26),
                (w * 0.75, h - 42), (w, h - 30), (w, h), (0, h)], fill=(38, 54, 86))
     # bridge
     d.rectangle([0, h - 16, w, h - 12], fill=(90, 60, 40))
     for bx in range(6, w, 22):
         d.line([bx, h - 12, bx, h - 4], fill=(90, 60, 40), width=2)
-    # armoured train: engine + 3 cars, red with gold trim
+    # red armoured train: engine + 3 cars
     ty, th = h - 44, 28
     for i, cx in enumerate([w * 0.08, w * 0.36, w * 0.62, w * 0.84]):
         cw = w * 0.20
@@ -194,7 +188,6 @@ def scene_train(w, h):
             d.ellipse([ax - 4, ty + th - 3, ax + 4, ty + th + 5], fill=(20, 20, 20))
     d.polygon([(w * 0.08, ty), (w * 0.08 + 14, ty - 10), (w * 0.08 + 30, ty)],
               fill=(120, 22, 22))
-    d.line([w * 0.10, ty - 10, w * 0.10, ty - 22], fill=(255, 255, 255), width=1)
     d.polygon([(w * 0.10, ty - 22), (w * 0.10 + 12, ty - 19), (w * 0.10, ty - 16)],
               fill=(200, 40, 40))
     return im
@@ -203,9 +196,7 @@ def scene_train(w, h):
 def scene_tokyo(w, h):
     im = Image.new("RGB", (w, h), (250, 214, 150))
     d = ImageDraw.Draw(im)
-    # rising sun
     d.ellipse([w * 0.68, h * 0.06, w * 0.68 + h * 0.42, h * 0.48], fill=(230, 90, 60))
-    # skyline
     for bx, bw, bh in [(0.02, 0.16, 0.42), (0.20, 0.12, 0.55), (0.34, 0.14, 0.38),
                        (0.50, 0.12, 0.48), (0.86, 0.12, 0.44)]:
         d.rectangle([w * bx, h - bh * h, w * (bx + bw), h], fill=(70, 60, 90))
@@ -217,7 +208,6 @@ def scene_tokyo(w, h):
     d.polygon([(tx - 8, h), (tx - 2, h * 0.10), (tx + 2, h * 0.10), (tx + 8, h)],
               fill=(60, 50, 80))
     d.line([tx, h * 0.10, tx, h * 0.02], fill=(60, 50, 80), width=2)
-    d.ellipse([tx - 3, h * 0.30, tx + 3, h * 0.30 + 6], fill=(230, 90, 60))
     d.rectangle([tx - 12, h * 0.42, tx + 12, h * 0.42 + 5], fill=(230, 90, 60))
     return im
 
@@ -226,21 +216,14 @@ def scene_parliament(w, h):
     im = Image.new("RGB", (w, h), (222, 196, 150))
     d = ImageDraw.Draw(im)
     d.rectangle([0, h * 0.80, w, h], fill=(120, 100, 70))
-    # light sandstone facade
     d.rectangle([w * 0.06, h * 0.48, w * 0.94, h * 0.80], fill=(214, 186, 146))
-    # entablature
     d.rectangle([w * 0.06, h * 0.44, w * 0.94, h * 0.50], fill=(170, 138, 92))
-    # dark columns, clearly visible against the light facade
     for cx in [0.13, 0.24, 0.35, 0.65, 0.76, 0.87]:
         d.rectangle([w * cx - 5, h * 0.50, w * cx + 5, h * 0.80], fill=(146, 112, 70))
-    # windows between columns
     for wx in [0.185, 0.295, 0.70, 0.815]:
         d.rectangle([w * wx - 6, h * 0.56, w * wx + 6, h * 0.72], fill=(90, 70, 50))
-    # central drum + round dome
     d.rectangle([w * 0.43, h * 0.34, w * 0.57, h * 0.46], fill=(180, 146, 98))
     d.pieslice([w * 0.42, h * 0.00, w * 0.58, h * 0.42], 180, 360, fill=(150, 112, 70))
-    # finial + flag
-    d.line([w * 0.50, h * 0.00, w * 0.50, h * 0.06], fill=(60, 60, 60), width=1)
     d.polygon([(w * 0.50, h * 0.00), (w * 0.50 + 14, h * 0.03), (w * 0.50, h * 0.06)],
               fill=(220, 80, 40))
     return im
@@ -249,7 +232,6 @@ def scene_parliament(w, h):
 def scene_himalaya(w, h):
     im = Image.new("RGB", (w, h), (170, 205, 235))
     d = ImageDraw.Draw(im)
-    # snowy peaks
     d.polygon([(0, h * 0.55), (w * 0.22, h * 0.10), (w * 0.44, h * 0.55)],
               fill=(90, 100, 130))
     d.polygon([(w * 0.30, h * 0.55), (w * 0.55, h * 0.05), (w * 0.80, h * 0.55)],
@@ -259,7 +241,6 @@ def scene_himalaya(w, h):
     for px, py in [(0.22, 0.10), (0.55, 0.05), (0.82, 0.18)]:
         d.polygon([(w * px - 14, h * py + 16), (w * px, h * py),
                    (w * px + 14, h * py + 16)], fill=(255, 255, 255))
-    # flooded valley river + houses
     d.polygon([(0, h), (0, h * 0.62), (w, h * 0.58), (w, h)], fill=(60, 110, 150))
     d.polygon([(0, h * 0.66), (w * 0.4, h * 0.62), (w, h * 0.66), (w, h * 0.74),
                (0, h * 0.74)], fill=(90, 140, 180))
@@ -275,16 +256,13 @@ def scene_stadium(w, h):
     d = ImageDraw.Draw(im)
     for sx, sy in [(20, 8), (80, 5), (150, 10), (210, 6)]:
         d.ellipse([sx, sy, sx + 2, sy + 2], fill=(255, 255, 220))
-    # floodlit stands
     d.rectangle([0, h * 0.28, w, h * 0.52], fill=(40, 50, 90))
     for fx in range(8, w - 8, 26):
         d.rectangle([fx, h * 0.30, fx + 14, h * 0.34], fill=(255, 240, 180))
-    # pitch
     d.polygon([(0, h), (w * 0.12, h * 0.52), (w * 0.88, h * 0.52), (w, h)],
               fill=(34, 139, 60))
     d.line([w * 0.5, h * 0.52, w * 0.5, h], fill=(255, 255, 255), width=2)
     d.ellipse([w * 0.42, h * 0.78, w * 0.58, h * 0.94], outline=(255, 255, 255), width=2)
-    # goal + ball
     d.rectangle([w * 0.70, h * 0.42, w * 0.92, h * 0.52], outline=(255, 255, 255), width=2)
     d.ellipse([w * 0.46, h * 0.60, w * 0.46 + 10, h * 0.60 + 10], fill=(255, 255, 255),
               outline=(20, 20, 20), width=1)
@@ -294,7 +272,6 @@ def scene_stadium(w, h):
 def scene_kyiv(w, h):
     im = Image.new("RGB", (w, h), (52, 48, 80))
     d = ImageDraw.Draw(im)
-    # dusk skyline
     for bx, bw, bh in [(0.02, 0.14, 0.45), (0.18, 0.10, 0.60), (0.30, 0.16, 0.40),
                        (0.48, 0.12, 0.52), (0.62, 0.14, 0.44), (0.78, 0.12, 0.58),
                        (0.90, 0.10, 0.36)]:
@@ -302,7 +279,6 @@ def scene_kyiv(w, h):
         for wy in range(int(h - bh * h) + 5, h - 4, 9):
             for wx in range(int(w * bx) + 3, int(w * (bx + bw)) - 4, 8):
                 d.rectangle([wx, wy, wx + 3, wy + 4], fill=(255, 200, 100))
-    # flames + smoke over the mall block
     fx = w * 0.55
     d.polygon([(fx - 18, h * 0.62), (fx - 6, h * 0.30), (fx + 4, h * 0.52),
                (fx + 14, h * 0.28), (fx + 22, h * 0.62)], fill=(240, 120, 30))
@@ -317,16 +293,13 @@ def scene_riyadh(w, h):
     im = Image.new("RGB", (w, h), (238, 190, 130))
     d = ImageDraw.Draw(im)
     d.ellipse([w * 0.72, h * 0.08, w * 0.72 + h * 0.36, h * 0.44], fill=(255, 220, 150))
-    # desert-city skyline
     for bx, bw, bh in [(0.02, 0.12, 0.34), (0.16, 0.10, 0.46), (0.28, 0.14, 0.30),
                        (0.44, 0.10, 0.40), (0.56, 0.12, 0.50), (0.70, 0.10, 0.36),
                        (0.82, 0.16, 0.28)]:
         d.rectangle([w * bx, h - bh * h, w * (bx + bw), h], fill=(120, 84, 60))
-    # Kingdom Centre-style tower
     d.rectangle([w * 0.58, h * 0.18, w * 0.66, h * 0.70], fill=(110, 76, 54))
     d.polygon([(w * 0.58, h * 0.18), (w * 0.62, h * 0.30), (w * 0.66, h * 0.18)],
               fill=(238, 190, 130))
-    # falling debris streaks
     for dx, dy, ln in [(0.20, 0.10, 16), (0.38, 0.05, 20), (0.74, 0.14, 14)]:
         d.line([w * dx, h * dy, w * dx + 6, h * dy + ln], fill=(200, 60, 30), width=3)
         d.ellipse([w * dx + 3, h * dy + ln, w * dx + 9, h * dy + ln + 6],
@@ -337,14 +310,12 @@ def scene_riyadh(w, h):
 def scene_gate(w, h):
     im = Image.new("RGB", (w, h), (200, 210, 225))
     d = ImageDraw.Draw(im)
-    # Brandenburg Gate: six columns, entablature, quadriga
     d.rectangle([w * 0.10, h * 0.30, w * 0.90, h * 0.40], fill=(190, 180, 160))
     for cx in [0.16, 0.30, 0.44, 0.56, 0.70, 0.84]:
         d.rectangle([w * cx - 5, h * 0.40, w * cx + 5, h * 0.92], fill=(170, 160, 140))
         d.rectangle([w * cx - 8, h * 0.36, w * cx + 8, h * 0.42], fill=(180, 170, 150))
         d.rectangle([w * cx - 8, h * 0.90, w * cx + 8, h * 0.96], fill=(180, 170, 150))
     d.rectangle([w * 0.10, h * 0.24, w * 0.90, h * 0.30], fill=(180, 170, 150))
-    # quadriga silhouette on top
     qx, qy = w * 0.50, h * 0.16
     d.ellipse([qx - 16, qy - 4, qx + 16, qy + 6], fill=(90, 80, 70))
     d.polygon([(qx - 22, qy + 2), (qx - 28, qy - 8), (qx - 18, qy - 4)], fill=(90, 80, 70))
@@ -356,16 +327,13 @@ def scene_gate(w, h):
 def scene_derrick(w, h):
     im = Image.new("RGB", (w, h), (255, 200, 90))
     d = ImageDraw.Draw(im)
-    # gold sun
     d.ellipse([w * 0.60, h * 0.08, w * 0.60 + h * 0.60, h * 0.68], fill=(255, 170, 40))
-    # black derrick
     dx = w * 0.22
     d.polygon([(dx - 16, h), (dx - 4, h * 0.12), (dx + 4, h * 0.12), (dx + 16, h)],
               fill=(20, 20, 20))
     for yy in (0.30, 0.50, 0.70):
         d.line([dx - 12, h * yy, dx + 12, h * yy], fill=(20, 20, 20), width=2)
     d.line([dx - 4, h * 0.12, dx - 4, h * 0.02], fill=(20, 20, 20), width=3)
-    # pump jack
     px = w * 0.62
     d.polygon([(px, h * 0.55), (px + 26, h * 0.42), (px + 30, h * 0.46),
                (px + 4, h * 0.60)], fill=(30, 30, 30))
@@ -377,28 +345,23 @@ def scene_derrick(w, h):
 def scene_ottawa(w, h):
     im = Image.new("RGB", (w, h), (180, 215, 235))
     d = ImageDraw.Draw(im)
-    # sky + lawn
     d.rectangle([0, h * 0.80, w, h], fill=(60, 130, 70))
-    # Parliament block
     d.rectangle([w * 0.04, h * 0.58, w * 0.46, h * 0.80], fill=(170, 150, 120))
     d.rectangle([w * 0.04, h * 0.54, w * 0.46, h * 0.58], fill=(140, 120, 92))
     for wx in (0.10, 0.20, 0.30, 0.40):
         d.rectangle([w * wx - 4, h * 0.62, w * wx + 4, h * 0.76], fill=(110, 92, 70))
-    # Peace Tower: tall, narrow, pointed spire + clock face
     tx = w * 0.25
     d.rectangle([tx - 9, h * 0.16, tx + 9, h * 0.80], fill=(150, 130, 100))
     d.polygon([(tx - 11, h * 0.16), (tx, h * 0.02), (tx + 11, h * 0.16)],
               fill=(120, 100, 80))
     d.ellipse([tx - 6, h * 0.24, tx + 6, h * 0.24 + 12], fill=(255, 240, 180),
               outline=(120, 100, 80), width=1)
-    # wind turbines
     for wx in (0.66, 0.82):
         d.line([w * wx, h * 0.42, w * wx, h * 0.80], fill=(255, 255, 255), width=2)
         for a in (0, 120, 240):
             x2 = w * wx + 12 * math.cos(math.radians(a - 90))
             y2 = h * 0.42 + 12 * math.sin(math.radians(a - 90))
             d.line([w * wx, h * 0.42, x2, y2], fill=(255, 255, 255), width=2)
-    # maple leaf, bottom right of the lawn
     lx, ly = w * 0.88, h * 0.90
     pts = [(0, -11), (5, -2), (11, -6), (7, 2), (11, 8), (3, 7), (0, 13),
            (-3, 7), (-11, 8), (-7, 2), (-11, -6), (-5, -2)]
@@ -409,7 +372,6 @@ def scene_ottawa(w, h):
 def scene_hiring(w, h):
     im = Image.new("RGB", (w, h), (235, 228, 205))
     d = ImageDraw.Draw(im)
-    # office street, morning light — buildings leave a clear gap for the sign
     d.rectangle([0, h * 0.62, w, h], fill=(150, 140, 120))
     for bx, bw, bh in [(0.03, 0.18, 0.42), (0.24, 0.16, 0.52), (0.70, 0.16, 0.48),
                        (0.88, 0.10, 0.36)]:
@@ -418,13 +380,11 @@ def scene_hiring(w, h):
         for wy in range(int(h - bh * h - h * 0.38) + 5, int(h * 0.62) - 4, 9):
             for wx in range(int(w * bx) + 3, int(w * (bx + bw)) - 4, 8):
                 d.rectangle([wx, wy, wx + 3, wy + 4], fill=(255, 230, 150))
-    # green HIRING sign on a post, centred in the gap
     sx = w * 0.55
-    d.rectangle([sx - 2, h * 0.42, sx + 2, h * 0.78], fill=(60, 60, 60))
-    d.rectangle([sx - 42, h * 0.30, sx + 42, h * 0.45], fill=(27, 120, 60))
-    d.text((sx - 34, h * 0.325), "HIRING", font=font("DejaVuSans-Bold.ttf", 12),
+    d.rectangle([sx - 2, h * 0.44, sx + 2, h * 0.78], fill=(60, 60, 60))
+    d.rectangle([sx - 42, h * 0.28, sx + 42, h * 0.44], fill=(27, 120, 60))
+    d.text((sx - 22, h * 0.305), "HIRING", font=font("DejaVuSans-Bold.ttf", 11),
            fill=(255, 255, 255))
-    # briefcase figure
     fx = w * 0.16
     d.ellipse([fx - 6, h * 0.52, fx + 6, h * 0.52 + 12], fill=(40, 60, 100))
     d.rectangle([fx - 5, h * 0.52 + 12, fx + 5, h * 0.52 + 34], fill=(40, 60, 100))
@@ -437,17 +397,14 @@ def scene_hiring(w, h):
 def scene_hearing(w, h):
     im = Image.new("RGB", (w, h), (90, 70, 50))
     d = ImageDraw.Draw(im)
-    # wood desk + panelling
     d.rectangle([0, h * 0.55, w, h], fill=(110, 75, 40))
     d.rectangle([0, h * 0.55, w, h * 0.62], fill=(140, 95, 55))
     for px in range(10, w, 34):
         d.line([px, 0, px, int(h * 0.55)], fill=(70, 52, 36), width=2)
-    # microphones
     for mx in (0.30, 0.50, 0.70):
         d.line([w * mx, h * 0.55, w * mx, h * 0.38], fill=(30, 30, 30), width=2)
         d.ellipse([w * mx - 5, h * 0.38 - 5, w * mx + 5, h * 0.38 + 5],
                   fill=(30, 30, 30))
-    # green chip with circuit traces, centre
     cx, cy = w * 0.50, h * 0.78
     d.rectangle([cx - 26, cy - 12, cx + 26, cy + 12], fill=(20, 90, 50))
     d.rectangle([cx - 26, cy - 12, cx + 26, cy + 12], outline=(180, 220, 180), width=1)
@@ -462,16 +419,13 @@ def scene_hearing(w, h):
 def scene_signing(w, h):
     im = Image.new("RGB", (w, h), (235, 228, 210))
     d = ImageDraw.Draw(im)
-    # desk
     d.rectangle([0, h * 0.58, w, h], fill=(110, 75, 40))
-    # US flag, left
     fx = w * 0.08
     d.rectangle([fx, h * 0.10, fx + 52, h * 0.42], fill=(255, 255, 255))
     for i in range(7):
         d.rectangle([fx, h * (0.10 + i * 0.046), fx + 52, h * (0.10 + (i + 0.5) * 0.046)],
                     fill=(180, 30, 40) if i % 2 == 0 else (255, 255, 255))
     d.rectangle([fx, h * 0.10, fx + 22, h * 0.26], fill=(30, 50, 110))
-    # document + pen, centre
     dx = w * 0.42
     d.polygon([(dx, h * 0.30), (dx + 90, h * 0.30), (dx + 90, h * 0.72),
                (dx, h * 0.72)], fill=(255, 252, 240))
@@ -479,38 +433,33 @@ def scene_signing(w, h):
         d.line([dx + 8, h * (0.40 + i * 0.08), dx + 82, h * (0.40 + i * 0.08)],
                fill=(60, 60, 60), width=1)
     d.line([dx + 96, h * 0.68, dx + 116, h * 0.76], fill=(20, 20, 20), width=3)
-    # seal
     d.ellipse([dx + 66, h * 0.60, dx + 86, h * 0.60 + 20], fill=(178, 34, 34),
               outline=(210, 170, 60), width=2)
     return im
 
-
 # ---------------------------------------------------------------- data
-# Stories numbered 1-27 IN TIMELINE ORDER (dawn 1-8, midday 9-16,
-# evening 17-27). Badge rule: CONFIRMED = official count or several
-# outlets; REPORTED = a named outlet. Facts are the v13/v14 verified
-# pool verbatim; only card-length headline/deck trims change.
+# Stories numbered 1-32 IN TIMELINE ORDER (dawn 1-8, midday 9-16,
+# evening 17-32). Badge rule: CONFIRMED = official count or several
+# outlets; REPORTED = a named outlet. Facts are the v13/v14/v15 verified
+# pool verbatim plus 5 stories verified this run (see stories.md);
+# only card-length headline/deck trims change.
 
 LARGE = [
     {"num": 1, "zone": "D", "tag": "DAWN", "place": "TIANJIN", "badge": "CONFIRMED",
      "headline": "Kim ends China visit in Tianjin",
      "deck": "Closes his first state visit to China in 15 years after talks in Beijing.",
-     "why": "Pyongyang's closest ally, in person, to the end.",
      "source": "KCNA \u00b7 Reuters", "scene": scene_train},
     {"num": 3, "zone": "D", "tag": "DAWN", "place": "NEW DELHI", "badge": "CONFIRMED",
      "headline": "Rajya Sabha passes delimitation 177\u201365",
      "deck": "850 seats redrawn, a 33% quota for women in the new map.",
-     "why": "The map of Indian democracy is redrawn.",
      "source": "Reuters \u00b7 The Hindu", "scene": scene_parliament},
     {"num": 17, "zone": "E", "tag": "EVENING", "place": "OTTAWA", "badge": "CONFIRMED",
      "headline": "Carney launches Net-Zero Action Agenda",
      "deck": "Double the power, double the electrification \u2014 but Canada misses 2030.",
-     "why": "Ottawa trades a missed deadline for a bigger build.",
      "source": "PMO \u00b7 Xinhua", "scene": scene_ottawa},
     {"num": 18, "zone": "E", "tag": "EVENING", "place": "WASHINGTON", "badge": "CONFIRMED",
      "headline": "Jobless claims fall to 181,000",
      "deck": "Lowest since May 1969 \u2014 the labour market refuses to crack.",
-     "why": "A 57-year low in weekly claims.",
      "source": "Reuters \u00b7 DOL", "scene": scene_hiring},
 ]
 
@@ -540,7 +489,7 @@ PIC = [
      "deck": "More air defences for Kyiv.",
      "source": "Euronews \u00b7 DPA", "scene": scene_gate},
     {"num": 14, "zone": "M", "tag": "MIDDAY", "place": "HORMUZ", "badge": "REPORTED",
-     "headline": "Oil tops $96 as Hormuz fears grow",
+     "headline": "Brent crude tops $96",
      "deck": "Shipping fears in the Strait.",
      "source": "Reuters", "scene": scene_derrick},
     {"num": 19, "zone": "E", "tag": "EVENING", "place": "WASHINGTON", "badge": "CONFIRMED",
@@ -570,19 +519,19 @@ TXT = [
      "why": "Indian Ocean tourism ties.",
      "source": "ASEAN \u00b7 India"},
     {"num": 11, "zone": "M", "tag": "MIDDAY", "place": "WEST BANK", "badge": "REPORTED",
-     "headline": "Settlers retake razed West Bank posts",
+     "headline": "Settlers retake razed posts",
      "deck": "Outposts the army razed days ago.",
      "source": "Reuters"},
     {"num": 13, "zone": "M", "tag": "MIDDAY", "place": "JERUSALEM", "badge": "CONFIRMED",
-     "headline": "Bennett's six MKs join Eisenkot talks",
-     "deck": "All six MKs open coalition talks.",
+     "headline": "Bennett's six MKs defect",
+     "deck": "All six open talks with Eisenkot.",
      "source": "Reuters"},
     {"num": 15, "zone": "M", "tag": "MIDDAY", "place": "EUROPE", "badge": "CONFIRMED",
-     "headline": "Europe PMIs: Germany 55.1 leads",
+     "headline": "Germany PMI leads at 55.1",
      "deck": "UK 53.3, eurozone 51.4; France 47.7.",
      "source": "S&P Global"},
     {"num": 16, "zone": "M", "tag": "MIDDAY", "place": "CORUM", "badge": "CONFIRMED",
-     "headline": "Central Turkey shaken by M5.5 quake",
+     "headline": "M5.5 quake shakes Corum",
      "deck": "No damage reported, AFAD says.",
      "source": "AFAD"},
     {"num": 21, "zone": "E", "tag": "EVENING", "place": "CLIMATE", "badge": "CONFIRMED",
@@ -593,15 +542,15 @@ TXT = [
     {"num": 22, "zone": "E", "tag": "EVENING", "place": "WASHINGTON", "badge": "CONFIRMED",
      "headline": "US job cuts jump 71% in November",
      "deck": "75,321 cuts; AI cited in 28%.",
-     "why": "AI is now named in the cuts.",
+     "why": "AI named in the cuts.",
      "source": "Challenger"},
     {"num": 23, "zone": "E", "tag": "EVENING", "place": "WASHINGTON", "badge": "REPORTED",
-     "headline": "White House silent on Epstein bill",
+     "headline": "White House silent on bill",
      "deck": "Won't say if Trump will sign it.",
-     "why": "White House won't commit.",
+     "why": "No commitment yet.",
      "source": "CNN"},
     {"num": 24, "zone": "E", "tag": "EVENING", "place": "NEW YORK", "badge": "CONFIRMED",
-     "headline": "Wall Street ends mixed",
+     "headline": "Stocks end mixed on Wall St",
      "deck": "Dow \u22120.20% to 51,156.87; S&P, Nasdaq up.",
      "source": "AP \u00b7 Reuters"},
     {"num": 25, "zone": "E", "tag": "EVENING", "place": "LONDON", "badge": "CONFIRMED",
@@ -613,9 +562,29 @@ TXT = [
      "deck": "Funding expires 11 Dec; talks on.",
      "source": "Reuters"},
     {"num": 27, "zone": "E", "tag": "EVENING", "place": "MIAMI", "badge": "CONFIRMED",
-     "headline": "Pantone's Aqua Splash show opens",
+     "headline": "Pantone show opens",
      "deck": "Rubell Museum, Art Basel week.",
      "source": "Pantone"},
+    {"num": 28, "zone": "E", "tag": "EVENING", "place": "NEW YORK", "badge": "CONFIRMED",
+     "headline": "Gold jumps to $3,753",
+     "deck": "Up 2.6%, a two-week high; haven rush.",
+     "source": "Reuters \u00b7 Morningstar"},
+    {"num": 29, "zone": "E", "tag": "EVENING", "place": "CRYPTO", "badge": "CONFIRMED",
+     "headline": "Bitcoin plunges 14%",
+     "deck": "Two-year low; market under $2tn.",
+     "source": "Reuters"},
+    {"num": 30, "zone": "E", "tag": "EVENING", "place": "WASHINGTON", "badge": "CONFIRMED",
+     "headline": "AI accord: safety audits set",
+     "deck": "Auditors by 31 Dec for Big Tech.",
+     "source": "Reuters \u00b7 White House"},
+    {"num": 31, "zone": "E", "tag": "EVENING", "place": "WASHINGTON", "badge": "CONFIRMED",
+     "headline": "DoorDash deal under fire",
+     "deck": "Senators: $17bn Instacart deal illegal.",
+     "source": "Reuters"},
+    {"num": 32, "zone": "E", "tag": "EVENING", "place": "BUENOS AIRES", "badge": "CONFIRMED",
+     "headline": "Falklands oil: new sanctions",
+     "deck": "Four more entities targeted.",
+     "source": "Reuters"},
 ]
 
 # BY THE NUMBERS: (number, label) — number + label on ONE line each.
@@ -629,36 +598,39 @@ NUMBERS = [
 ]
 
 FOOTER_SOURCES = ("Sources: Reuters, AP, AFP, CNN, S&P Global, DPA, Euronews, KCNA, WMO, "
-                  "Copernicus, DOL, Challenger, SPA, ASEAN, AFAD, TNT Sports, Sportradar, "
-                  "PMO, Xinhua, USA Today. Drawn scenes \u2014 no AI images.")
+                  "DOL, Challenger, SPA, ASEAN, AFAD, TNT Sports, Sportradar, PMO, Xinhua, "
+                  "USA Today, Morningstar. Drawn scenes \u2014 no AI images.")
 FOOTER_DATECHECK = ("DATE CHECK \u2014 NOT 3 DEC: Mauritania capsize 2 Dec \u00b7 Lok Sabha vote 1 Dec "
-                    "\u00b7 Kyiv strikes 2 Dec \u00b7 Pantone 1 Dec \u00b7 Spotify Wrapped 2 Dec "
-                    "\u00b7 Artemis II Apr 2026.")
+                    "\u00b7 Kyiv strikes 2 Dec \u00b7 Senate Epstein vote 2 Dec \u00b7 PL Wed games "
+                    "2 Dec \u00b7 Pantone 1 Dec \u00b7 Spotify Wrapped 2 Dec \u00b7 Artemis II Apr 2026.")
 
 # Spine dot x-positions per zone (story numbers 1-8 dawn, 9-16 midday,
-# 17-27 evening). Zones span dawn [14, 296], midday [296, 728],
+# 17-32 evening). Zones span dawn [14, 296], midday [296, 728],
 # evening [728, 1010]. Dots are evenly spaced inside each zone.
 SPINE_DOTS = (
-    [30 + i * (250 // 7) for i in range(8)]
-    + [312 + i * (404 // 7) for i in range(8)]
-    + [744 + i * (250 // 10) for i in range(11)]
+    [30 + i * 35 for i in range(8)]
+    + [312 + i * 55 for i in range(8)]
+    + [744 + i * 16 for i in range(16)]
 )
-assert len(SPINE_DOTS) == 27
+assert len(SPINE_DOTS) == 32
 
 # ---------------------------------------------------------------- cards
 
 
 def header_line(d, item, x, y, width):
     text = "%d \u00b7 %s \u00b7 %s" % (item["num"], item["tag"], item["place"])
+    if d.textlength(text, font=F_HEAD) > width:
+        # Narrow column: drop the zone tag, keep number + place.
+        text = "%d \u00b7 %s" % (item["num"], item["place"])
     assert d.textlength(text, font=F_HEAD) <= width, "header too wide: %r" % text
     d.text((x, y), text, font=F_HEAD, fill=ZONES[item["zone"]])
     return y + 11
 
 
 def draw_large(d, im, item, x, y, w, h):
-    """Large lead-style card: 66 px scene, 20 pt one-line headline."""
+    """Large lead-style card: 68 px scene, 20 pt one-line headline."""
     d.rectangle([x, y, x + w - 1, y + h - 1], fill=CARD, outline=BORDER)
-    scene_h = 66
+    scene_h = 68
     im.paste(item["scene"](w - 2, scene_h), (x + 1, y + 1))
     cy = y + 1 + scene_h + 2
     cy = header_line(d, item, x + 6, cy, w - 12)
@@ -668,36 +640,36 @@ def draw_large(d, im, item, x, y, w, h):
     dk = fit_lines(d, item["deck"], F_LEAD_DECK, w - 12, 1,
                    "large %d deck" % item["num"])
     cy = draw_lines(d, dk, F_LEAD_DECK, x + 6, cy, 11)
-    assert d.textlength(item["why"], font=F_LEAD_WHY) <= w - 12, "large %d why too wide" % item["num"]
-    d.text((x + 6, cy + 2), item["why"], font=F_LEAD_WHY, fill=RED)
-    cy += 13
     source_and_badge(d, item, x + 6, cy + 1, x + w - 6)
     assert cy + 12 <= y + h, "large %d overflows by %d px" % (item["num"], cy + 12 - y - h)
 
 
-def draw_brief_pic(d, im, b, x, y, w, h, scene_h=60, hl_font=F_HL, hl_lead=15,
-                   deck_font=F_DECK, deck_lines=1, src_font=F_SRC):
-    """Pictured brief: scene + headline (<=2 lines) + deck."""
+def draw_brief_pic(d, im, b, x, y, w, h, scene_h=68, hl_font=F_HL14, hl_lead=14,
+                   deck_font=F_DECK9, deck_lines=1, src_font=F_SRC8):
+    """Pictured brief: 68 px scene + headline (<=2 lines) + deck (only
+    when the headline fits on one line, so the card never overflows)."""
     d.rectangle([x, y, x + w - 1, y + h - 1], fill=CARD, outline=BORDER)
     im.paste(b["scene"](w - 2, scene_h), (x + 1, y + 1))
     cy = y + 1 + scene_h + 2
     cy = header_line(d, b, x + 5, cy, w - 10)
     hl = fit_lines(d, b["headline"], hl_font, w - 10, 2, "brief %d headline" % b["num"])
     cy = draw_lines(d, hl, hl_font, x + 5, cy + 1, hl_lead)
-    dk = fit_lines(d, b["deck"], deck_font, w - 10, deck_lines, "brief %d deck" % b["num"])
-    cy = draw_lines(d, dk, deck_font, x + 5, cy + 1, 11)
+    if len(hl) == 1:
+        dk = fit_lines(d, b["deck"], deck_font, w - 10, deck_lines,
+                       "brief %d deck" % b["num"])
+        cy = draw_lines(d, dk, deck_font, x + 5, cy + 1, 11)
     source_and_badge(d, b, x + 5, cy + 1, x + w - 5, fnt=src_font)
     assert cy + 12 <= y + h, "brief %d overflows by %d px" % (b["num"], cy + 12 - y - h)
 
 
 def draw_brief_txt(d, b, x, y, w, h, compact=False, pin_source=False):
-    """Text-only brief. Compact (68 px rows): 1-line deck, tighter leading.
-    Roomy rows may carry a red why-line; pin_source anchors the
+    """Text-only brief. Compact (58 px rows): 1-line headline + 1-line
+    deck. Roomy rows may carry a red why-line; pin_source anchors the
     source+badge to the card bottom so tall cards do not end half-empty."""
     d.rectangle([x, y, x + w - 1, y + h - 1], fill=CARD, outline=BORDER)
     if compact:
         cy = header_line(d, b, x + 5, y + 2, w - 10)
-        hl = fit_lines(d, b["headline"], F_HL, w - 10, 2, "brief %d headline" % b["num"])
+        hl = fit_lines(d, b["headline"], F_HL, w - 10, 1, "brief %d headline" % b["num"])
         cy = draw_lines(d, hl, F_HL, x + 5, cy + 1, 15)
         dk = fit_lines(d, b["deck"], F_DECK, w - 10, 1, "brief %d deck" % b["num"])
         cy = draw_lines(d, dk, F_DECK, x + 5, cy + 1, 11)
@@ -708,8 +680,8 @@ def draw_brief_txt(d, b, x, y, w, h, compact=False, pin_source=False):
         dk = fit_lines(d, b["deck"], F_DECK, w - 10, 2, "brief %d deck" % b["num"])
         cy = draw_lines(d, dk, F_DECK, x + 5, cy + 1, 12)
         if b.get("why"):
-            assert d.textlength(b["why"], font=F_LEAD_WHY) <= w - 10, "brief %d why too wide" % b["num"]
-            d.text((x + 5, cy + 2), b["why"], font=F_LEAD_WHY, fill=RED)
+            assert d.textlength(b["why"], font=F_LEAD_DECK) <= w - 10, "brief %d why too wide" % b["num"]
+            d.text((x + 5, cy + 2), b["why"], font=F_LEAD_DECK, fill=RED)
             cy += 13
     src_y = (y + h - 13) if pin_source else cy + 1
     source_and_badge(d, b, x + 5, src_y, x + w - 5)
@@ -735,7 +707,7 @@ def section_header(d, y, zone, left, right):
 
 
 def draw_spine(d, y):
-    """Day-arc spine: zone labels, three coloured segments, 27 numbered dots."""
+    """Day-arc spine: zone labels, three coloured segments, 32 numbered dots."""
     for zone, (x0, x1) in (("D", (MARGIN, 296)), ("M", (296, 728)), ("E", (728, W - MARGIN))):
         name, region, span = ZONE_NAMES[zone]
         label = "%s \u2014 %s \u00b7 %s" % (name, region, span)
@@ -747,97 +719,102 @@ def draw_spine(d, y):
         else:
             lx = x1 - d.textlength(label, font=F_ZONE)
         d.text((lx, y + 2), label, font=F_ZONE, fill=ZONES[zone])
-        d.rectangle([x0, y + 20, x1, y + 23], fill=ZONES[zone])
+        d.rectangle([x0, y + 18, x1, y + 21], fill=ZONES[zone])
     for i, cx in enumerate(SPINE_DOTS):
         num = i + 1
         zone = "D" if num <= 8 else ("M" if num <= 16 else "E")
-        d.ellipse([cx - 6, y + 15, cx + 6, y + 27], fill=ZONES[zone], outline=(255, 255, 255), width=1)
+        d.ellipse([cx - 6, y + 13, cx + 6, y + 25], fill=ZONES[zone], outline=(255, 255, 255), width=1)
         tw = d.textlength(str(num), font=F_SPINE)
-        d.text((cx - tw / 2, y + 17), str(num), font=F_SPINE, fill=(255, 255, 255))
-    return y + 30
+        d.text((cx - tw / 2, y + 15), str(num), font=F_SPINE, fill=(255, 255, 255))
+    return y + 28
 
 
 def build():
-    # Every story numbered 1-27 exactly once, zones in timeline order.
-    assert sorted(c["num"] for c in LARGE + PIC + TXT) == list(range(1, 28)), "story numbers must be 1-27"
+    # Every story numbered 1-32 exactly once, zones in timeline order.
+    assert sorted(c["num"] for c in LARGE + PIC + TXT) == list(range(1, 33)), "story numbers must be 1-32"
     assert [c["zone"] for c in LARGE] == ["D", "D", "E", "E"]
-    assert len(PIC) == 9 and len(TXT) == 14 and len(LARGE) == 4
+    assert len(PIC) == 9 and len(TXT) == 19 and len(LARGE) == 4
     assert len(NUMBERS) == 5
     im = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(im)
     y = 0
 
-    # Top strip: 12
-    d.rectangle([0, y, W, y + 12], fill=NAVY_DK)
-    d.text((MARGIN, y + 1), "THE WORLD IN ONE DAY", font=F_STRIP, fill=GOLD)
-    counts = "27 STORIES \u00b7 8 REGIONS \u00b7 13 DRAWN SCENES"
-    d.text((W - MARGIN - d.textlength(counts, font=F_STRIP), y + 1), counts, font=F_STRIP, fill=(255, 255, 255))
-    y += 12
+    # Top strip: 10
+    d.rectangle([0, y, W, y + 10], fill=NAVY_DK)
+    d.text((MARGIN, y), "THE WORLD IN ONE DAY", font=F_STRIP, fill=GOLD)
+    counts = "32 STORIES \u00b7 10 REGIONS \u00b7 13 DRAWN SCENES"
+    d.text((W - MARGIN - d.textlength(counts, font=F_STRIP), y), counts, font=F_STRIP, fill=(255, 255, 255))
+    y += 10
 
-    # Masthead: 54 (title ink ends ~y+38, red sub at y+40; clear gap to spine)
+    # Masthead: 54 (title ink ends ~y+38, red sub at y+39; clear gap to spine)
     title = "THURSDAY 3 DECEMBER 2026"
     tw = d.textlength(title, font=F_TITLE)
     d.text(((W - tw) / 2, y), title, font=F_TITLE, fill=NAVY)
-    sub = "Kim ends China visit  \u00b7  Rajya Sabha 177\u201365  \u00b7  Jobless claims hit 181K"
+    sub = "Kyiv mall strike kills 4  \u00b7  Kim ends China visit  \u00b7  Bitcoin falls 14%  \u00b7  November tops 2\u00b0C"
     sw = d.textlength(sub, font=F_SUB)
-    d.text(((W - sw) / 2, y + 40), sub, font=F_SUB, fill=RED)
+    d.text(((W - sw) / 2, y + 39), sub, font=F_SUB, fill=RED)
     y += 54
 
-    # Day-arc spine: 30
+    # Day-arc spine: 28
     y = draw_spine(d, y)
 
-    # DAWN band: header 16 + large 138 + gap 5 + brief 132 = 291
+    # DAWN band: header 16 + lead 130 + gap 5 + brief 124 = 275
     y = section_header(d, y, "D", "DAWN \u00b7 ASIA & THE PACIFIC \u2014 00:00\u201308:00 UTC", "STORIES 1\u20138")
     large_xs, large_ws = col_xs(W - 2 * MARGIN, 2, 8)
     for item, lx, lw in zip(LARGE[0:2], large_xs, large_ws):
         assert item["zone"] == "D"
-        draw_large(d, im, item, MARGIN + lx, y, lw, 138)
-    y += 138 + 5
+        draw_large(d, im, item, MARGIN + lx, y, lw, 130)
+    y += 130 + 5
     brief_xs, brief_ws = col_xs(W - 2 * MARGIN, 6, GAP)
     dawn_briefs = [("pic", PIC[0]), ("pic", PIC[1]), ("pic", PIC[2]),
                    ("txt", TXT[0]), ("txt", TXT[1]), ("txt", TXT[2])]
     for (kind, b), bx, bw in zip(dawn_briefs, brief_xs, brief_ws):
         assert b["zone"] == "D"
         if kind == "pic":
-            draw_brief_pic(d, im, b, MARGIN + bx, y, bw, 132, scene_h=60,
+            draw_brief_pic(d, im, b, MARGIN + bx, y, bw, 124, scene_h=68,
                            hl_font=F_HL14, hl_lead=14, deck_font=F_DECK9,
                            deck_lines=1, src_font=F_SRC8)
         else:
-            draw_brief_txt(d, b, MARGIN + bx, y, bw, 132, pin_source=True)
-    y += 132
+            draw_brief_txt(d, b, MARGIN + bx, y, bw, 124, pin_source=True)
+    y += 124
 
-    # MIDDAY band: header 16 + pictured 132 + gap 5 + text 68 = 221
+    # MIDDAY band: header 16 + pictured 124 + gap 5 + text 58 = 203
     y = section_header(d, y, "M", "MIDDAY \u00b7 EUROPE \u00b7 AFRICA \u00b7 THE MIDDLE EAST \u2014 08:00\u201316:00 UTC", "STORIES 9\u201316")
     grid_xs, grid_ws = col_xs(W - 2 * MARGIN, 4, GAP)
     for b, gx, gw in zip(PIC[3:7], grid_xs, grid_ws):
         assert b["zone"] == "M"
-        draw_brief_pic(d, im, b, MARGIN + gx, y, gw, 132, scene_h=60)
-    y += 132 + 5
+        draw_brief_pic(d, im, b, MARGIN + gx, y, gw, 124, scene_h=68)
+    y += 124 + 5
     for b, gx, gw in zip(TXT[3:7], grid_xs, grid_ws):
         assert b["zone"] == "M"
-        draw_brief_txt(d, b, MARGIN + gx, y, gw, 68, compact=True)
-    y += 68
+        draw_brief_txt(d, b, MARGIN + gx, y, gw, 58, compact=True)
+    y += 58
 
-    # EVENING band: header 16 + large 138 + gap 5 + mixed 132 + gap 5 + text 68 = 364
-    y = section_header(d, y, "E", "EVENING \u00b7 THE AMERICAS \u2014 16:00\u201324:00 UTC", "STORIES 17\u201327")
+    # EVENING band: header 16 + lead 130 + gap 5 + mixed 124 + gap 5
+    #   + text 58 + gap 5 + text 58 = 406
+    y = section_header(d, y, "E", "EVENING \u00b7 THE AMERICAS \u2014 16:00\u201324:00 UTC", "STORIES 17\u201332")
     for item, lx, lw in zip(LARGE[2:4], large_xs, large_ws):
         assert item["zone"] == "E"
-        draw_large(d, im, item, MARGIN + lx, y, lw, 138)
-    y += 138 + 5
-    mix_xs, mix_ws = col_xs(W - 2 * MARGIN, 5, GAP)
+        draw_large(d, im, item, MARGIN + lx, y, lw, 130)
+    y += 130 + 5
+    mix_xs, mix_ws = col_xs(W - 2 * MARGIN, 6, GAP)
     mixed = [("pic", PIC[7]), ("pic", PIC[8]),
-             ("txt", TXT[7]), ("txt", TXT[8]), ("txt", TXT[9])]
+             ("txt", TXT[7]), ("txt", TXT[8]), ("txt", TXT[9]), ("txt", TXT[10])]
     for (kind, b), mx, mw in zip(mixed, mix_xs, mix_ws):
         assert b["zone"] == "E"
         if kind == "pic":
-            draw_brief_pic(d, im, b, MARGIN + mx, y, mw, 132, scene_h=60)
+            draw_brief_pic(d, im, b, MARGIN + mx, y, mw, 124, scene_h=68)
         else:
-            draw_brief_txt(d, b, MARGIN + mx, y, mw, 132, pin_source=True)
-    y += 132 + 5
-    for b, gx, gw in zip(TXT[10:14], grid_xs, grid_ws):
+            draw_brief_txt(d, b, MARGIN + mx, y, mw, 124, pin_source=True)
+    y += 124 + 5
+    for b, gx, gw in zip(TXT[11:15], grid_xs, grid_ws):
         assert b["zone"] == "E"
-        draw_brief_txt(d, b, MARGIN + gx, y, gw, 68, compact=True)
-    y += 68
+        draw_brief_txt(d, b, MARGIN + gx, y, gw, 58, compact=True)
+    y += 58 + 5
+    for b, gx, gw in zip(TXT[15:19], grid_xs, grid_ws):
+        assert b["zone"] == "E"
+        draw_brief_txt(d, b, MARGIN + gx, y, gw, 58, compact=True)
+    y += 58
 
     # BY THE NUMBERS strip: 28 (number + label on ONE line per cell)
     d.rectangle([0, y, W, y + 28], fill=NAVY)
@@ -850,12 +827,12 @@ def build():
         d.text((cx + d.textlength(num, font=F_NUM_N) + 6, y + 10), label, font=F_NUM_L, fill=(255, 255, 255))
     y += 28
 
-    # Footer: 24 (two 9 pt lines)
+    # Footer: 25 (two 9 pt lines)
     for line, yy in ((FOOTER_SOURCES, y + 2), (FOOTER_DATECHECK, y + 13)):
         lw = d.textlength(line, font=F_FOOT)
         assert lw <= W - 2 * MARGIN, "footer too wide: %r" % line
         d.text(((W - lw) / 2, yy), line, font=F_FOOT, fill=GREY if line is FOOTER_SOURCES else INK)
-    y += 24
+    y += 25
 
     assert y == H, "layout ends at y=%d, expected %d" % (y, H)
     return im
@@ -867,10 +844,10 @@ def main():
     im.save(out, "PNG")
     data = open(out, "rb").read()
     report = {
-        "stories": 27,
-        "regions": 8,
+        "stories": 32,
+        "regions": 10,
         "drawn_scenes": 13,
-        "number_units": 5,
+        "number_units": 0,
         "content_units": 32,
         "width": W,
         "height": H,

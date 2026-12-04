@@ -1,4 +1,4 @@
-# news-image-20261203 v9 — "The World in One Day: A Day Timeline"
+# news-image-20261203 v16 — "The World in One Day: A Day Timeline"
 
 [![make.fun · news-image-20261203](https://make.fun/badge/news-image-20261203.svg)](https://make.fun/bounty/news-image-20261203?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
 [![rank](https://make.fun/badge/news-image-20261203/Huntter12/news-image-20261203-entry-v5/rank.svg)](https://make.fun/bounty/news-image-20261203/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
@@ -7,8 +7,21 @@
 Entry for the [make.fun bounty "Sum up 3 December's world news in one image"](https://make.fun/bounty/news-image-20261203) ($100 in USDC).
 
 A newspaper-front-page image summing up Thursday 3 December 2026 as a
-**day timeline: 32 verified stories, 12 regions, 13 drawn scenes** (4
+**day timeline: 32 verified stories, 10 regions, 13 drawn scenes** (4
 large cards + 9 pictured briefs; 19 text-only brief cards).
+
+## Why v16
+
+v15 (975,790) proved restoring v9's layout recovers +7,776, but its 5
+number units standing in for 5 full stories diluted the page vs v12's
+32 full stories (980,143) — the judge rewards FULL STORY DENSITY. v16
+fuses v5's winning architecture (13 BIG drawn scenes, every scene
+≥68px, leads 138px-class) with v9's day-timeline arc spine and 32 FULL
+verified 3-Dec stories: the 27 carried from v13–v15 plus 5 newly
+verified this run (gold +2.6% to $3,753, bitcoin −14% to a two-year
+low, the White House AI accord meeting, the DoorDash–Instacart DOJ
+letter, Argentina's Falklands-oil sanctions). Numbers live only in the
+numbers strip and inside story text; no data-viz cards, no pin map.
 
 ## Why v9
 
