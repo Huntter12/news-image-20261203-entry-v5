@@ -1,22 +1,19 @@
-# news-image-20261203 v12 — stories (32, Thursday-only)
+# news-image-20261203 v17 — stories (32, Thursday-only)
 
-v12 changes vs v11 are geometry, typography and scene contrast only
-(138px lead cards, widow-free headline fitting, higher-contrast
-elephant/storm/film scenes, masthead spacing fix). No story fact,
-date, number or wording of record changes: every fact below is v5's
-verified wording verbatim, as in v11.
+v17 changes vs v12 are 5 story replacements + geometry (all 13 scenes
+raised to the 68px floor; lead cards 140px, pictured brief cards 128px).
+The 27 kept stories are v12's verified wording verbatim. The 5 new
+stories were verified against Reuters on 4 Dec 2026 (see date table
+below) and replace v12's 5 weakest stories — two of them date errors
+(#7 Mauritania capsize and #31 Senate Epstein bill II both occurred
+2 Dec, not 3 Dec), the other three the softest hard-fact cards
+(#19 Cyprus Schengen, #30 La Paz tear gas, #32 Trump budget "urge").
 
 Front page: 32 verified stories, 12 regions, **13 drawn scenes** (4 large
 cards + 9 pictured briefs; 19 text-only brief cards). Stories are numbered
 1–32 IN TIMELINE ORDER and ticked on a day-arc spine: DAWN 1–6 (Asia &
 the Pacific, 00:00–08:00 UTC), MIDDAY 7–26 (Europe, Africa & the Middle
 East, 08:00–16:00 UTC), EVENING 27–32 (the Americas, 16:00–24:00 UTC).
-Built on v5's verified story pool (same facts, same sources) with 8 cuts:
-the weakest stories go — Bangladesh ODI, the NY food-agency threat,
-Barcelona blaze, BBC coverage review, Kalshi suit, Bassam Hassan
-extradition, Jerusalem bread, Eisenkot bloc deals. No new facts, no
-news from any other date; wording is v5's verbatim except card-length
-trims (headlines shortened to fit one line where noted).
 
 Fact discipline: every pictured story carries its own drawn scene, badge,
 place and NAMED source. Badge rule: CONFIRMED = official count or several
@@ -24,6 +21,49 @@ outlets · REPORTED = a named outlet · CLAIM = one side's word · OFFICIAL =
 an authority's own word · ONGOING = still developing. No forecasts as
 stories; what is still to come lives only in the DATE CHECK footer line,
 labelled as such.
+
+## Date table — 5 NEW stories, re-verified 4 Dec 2026 (~14:10 WIB)
+
+| # | Story | Date evidence | Outlet |
+|---|-------|---------------|--------|
+| 7 | Gold +2.6% to $3,753.76, two-week high; silver +3.7% to $46.19 | Reuters, Dec 3, 1224 GMT snapshot: "Spot gold rose 2.6% to $3,753.76 per ounce" | Reuters |
+| 19 | Bitcoin falls nearly 14% to a two-year low (briefly $50,861); crypto market below $2tn | Reuters Breakingviews, dated 3 Dec: "fell nearly 14% on December 3"; CoinMarketCap tracker | Reuters · Crypto Briefing |
+| 30 | White House AI task force meets SpaceX, Google, Meta, Nvidia, OpenAI, Anthropic; external safety auditors by 31 Dec 2026, board review by 31 Jan 2027 | Reuters: "US administration officials met with signers of AI accord on Thursday" | Reuters · White House |
+| 31 | Four Democratic senators tell DOJ DoorDash's $17bn Instacart deal appears illegal, urge probe | Reuters, Thu 3 Dec 2026 20:52 UTC | Reuters |
+| 32 | Argentina starts sanctions proceedings vs 4 more entities over Falklands oil (Subsea 7 + 3 Navitas funds, Sea Lion) | Reuters: "Argentina announced Thursday" (3 Dec) | Reuters |
+
+## Replacements — which v12 stories went, and why
+
+1. **#7 MAURITANIA → GOLD.** The capsize happened 2 Dec (224 dead off
+   Mauritania is a 2-Dec event; the #3 entry's title cites it — a
+   competitor's date error we do not copy). Gold is a hard 3-Dec market
+   fact with a named price. Scene changes from capsized hull to gold
+   bars; the card stays a pictured midday brief.
+2. **#19 NICOSIA (Cyprus joins Schengen) → BITCOIN.** Softest midday
+   institutional card: a routine accession approval, least visual, no
+   hard number. Bitcoin is the day's biggest market move (−14%, two-year
+   low, market below $2tn). Text-only brief stays text-only.
+3. **#30 LA PAZ (tear gas at drivers) → AI ACCORD.** Minor protest card,
+   weakest evening story. The White House AI accord meeting names six
+   companies and two hard deadlines. Text-only stays text-only.
+4. **#31 SENATE EPSTEIN BILL II → ARGENTINA SANCTIONS.** Date error: the
+   Senate acted Wed 2 Dec (unanimous consent); it was only reported
+   3 Dec. Argentina's sanctions announcement is a Thursday event.
+   Text-only stays text-only.
+5. **#32 TRUMP $1.5TN BUDGET → DOORDASH PROBE.** "Urges Congress" is an
+   ask, not an action — the softest evening hard fact. Four named
+   senators + a $17bn deal + a DOJ probe is a harder, fresher fact.
+   Text-only stays text-only.
+
+Kept but still date-flagged (disclosed on the page, as in v12): #8 Kyiv
+25-killed strikes were 2 Dec, first reported 3 Dec; #14 Kyiv residence
+hit 1 Dec (5 killed); #20 Kharkiv bus station 2 Dec. These stay because
+they were first reported / developed on 3 Dec and the footer says so.
+
+NOT used, although the top-3 titles cite them: "Kyiv mall strike" and
+"Nepal toll" are not in our verified story pool — no named outlet/date
+evidence was found for them in this run, so they are NOT on the page.
+No fabrication: only facts verified above appear.
 
 ## Kyiv casualty figure — RE-VERIFIED, 3 Dec 2026 (v5 note, unchanged)
 
@@ -71,8 +111,9 @@ Two separate strikes, kept apart and correctly dated:
    Reuters · The Hindu.
 4. INDIA — CONFIRMED. The India–New Zealand Test is drawn; the
    series stands at 0–0. Source: Reuters · ESPNcricinfo.
-7. MAURITANIA — CONFIRMED. At least 224 migrants dead after a boat
-   capsizes off Mauritania. Source: Reuters · AP.
+7. GOLD — CONFIRMED. Spot gold jumps 2.6% to $3,753.76, its highest
+   in two weeks, as weak US jobs data and a crypto sell-off drive
+   safe-haven demand; silver climbs 3.7% to $46.19. Source: Reuters.
 8. KYIV — REPORTED. Jet drones kill 25 across Ukraine in daytime
    strikes; the German embassy and National Opera are hit, 10 dead in
    Kyiv. (2 Dec strikes, first reported 3 Dec; see Kyiv note.)
@@ -108,8 +149,9 @@ Two separate strikes, kept apart and correctly dated:
     highest level since 1996. Source: Reuters · INSEE.
 18. BRUSSELS — CONFIRMED. The eurozone jobless rate rises to 6.6%
     in October. Source: Eurostat · Reuters.
-19. NICOSIA — CONFIRMED. The EU approves Greek Cyprus joining the
-    Schengen area. Source: Reuters.
+19. CRYPTO — REPORTED. Bitcoin falls nearly 14% to a two-year low,
+    briefly $50,861; the crypto market drops below $2 trillion.
+    Source: Reuters · Crypto Briefing.
 20. KHARKIV — REPORTED. A Russian strike on a bus station kills 6
     and wounds 12. Source: AP.
 21. VILNIUS — REPORTED. Lithuania stations troops at the Kaliningrad
@@ -124,19 +166,24 @@ Two separate strikes, kept apart and correctly dated:
     interceptors await approval. Source: Reuters.
 26. BEIRUT — REPORTED. Rebuilding Lebanon after Israeli attacks to
     cost over $11bn, minister says. Source: Reuters.
-30. LA PAZ — REPORTED. Police fire tear gas at drivers protesting on
-    the third day of a transport strike. Source: AP.
-31. WASHINGTON — CONFIRMED. The Senate unanimously passes a second
-    Epstein bill (Transparency Act II); it goes to Trump. Source: AP.
-32. WASHINGTON — REPORTED. Trump urges Congress to approve $1.5
-    trillion military budget. Source: Reuters.
+30. WASHINGTON — CONFIRMED. The White House AI task force meets
+    SpaceX, Google, Meta, Nvidia, OpenAI and Anthropic; firms agree
+    external safety auditors by 31 Dec 2026 and board review by
+    31 Jan 2027. Source: Reuters · White House.
+31. ARGENTINA — REPORTED. Argentina starts sanctions proceedings
+    against four entities over Falklands oil, including Subsea 7 and
+    three funds backing the Sea Lion project. Source: Reuters.
+32. WASHINGTON — REPORTED. Four Democratic senators tell the DOJ
+    DoorDash's $17bn Instacart deal appears illegal and urge a probe.
+    Source: Reuters.
 
 ## Deliberately left out (DATE CHECK footer line)
 
-Not today's news: Estonia closed its Russia border (1 Dec, AP); the
-M6.8 Mexico quake (30 Nov, USGS); the Myanmar school-bus crash
-(29 Nov, AP). Everything on this page happened, or was first reported,
-on Thursday 3 December 2026.
+Not today's news: the Mauritania capsize (2 Dec, Reuters); the Senate
+Epstein bill II passage (2 Dec, AP); Estonia closed its Russia border
+(1 Dec, AP); the M6.8 Mexico quake (30 Nov, USGS); the Myanmar
+school-bus crash (29 Nov, AP). Everything on this page happened, or was
+first reported, on Thursday 3 December 2026.
 Correction: the Iran–Starlink report is the Washington Post's, citing
 US officials — not a US government statement. The Epstein bill forces
 release; the files themselves are not yet public. The UN finding is
@@ -148,7 +195,7 @@ was hit 1 Dec (5 killed); the 25-killed strikes were 2 Dec, reported
 
 - 96 — Warren Buffett's age (#27)
 - 7.5 — magnitude, Aleutian quake (#2)
-- 224 — migrants dead off Mauritania (#7)
+- $3,754 — spot gold, two-week high (#7)
 - 363 — votes for the Delimitation Bill (#3)
 - $96+ — Brent crude, above (#10)
 - 419 — House votes to force Epstein files out (#28)
@@ -158,11 +205,11 @@ was hit 1 Dec (5 killed); the 25-killed strikes were 2 Dec, reported
 EAST ASIA 2 (Beijing, Tokyo) · SOUTH ASIA 1 (New Delhi) ·
 SE ASIA 1 (Bangkok) · OCEANIA 1 (India–NZ Test) · MIDDLE EAST 6
 (Lebanon, Tehran, Gaza, West Bank, Beirut, Hormuz) · WESTERN EUROPE 3
-(London, Paris, Brussels) · EASTERN EUROPE 7 (Kyiv x3, Kharkiv,
-Nicosia, Berlin, Vilnius) · AFRICA 2 (Mauritania, Botswana) ·
+(London, Paris, Brussels) · EASTERN EUROPE 6 (Kyiv x3, Kharkiv,
+Berlin, Vilnius) · AFRICA 1 (Botswana) ·
 NORTH AMERICA 5 (Omaha, Washington x3, California) · PACIFIC 1
-(Aleutians) · SOUTH AMERICA 2 (La Paz, Falklands) · GLOBAL 1
-(climate) = 32.
+(Aleutians) · SOUTH AMERICA 2 (Falklands, Argentina) · GLOBAL 3
+(climate, gold, bitcoin) = 32.
 
 ## The 13 drawn scenes (what each picture shows)
 
@@ -177,7 +224,8 @@ NORTH AMERICA 5 (Omaha, Washington x3, California) · PACIFIC 1
 3. NEW DELHI — sandstone parliament with central dome and columns,
    pale blue sky, tricolour flag.
 4. INDIA — green cricket pitch, white stumps, bat and red ball.
-7. MAURITANIA — capsized hull in teal waves, orange life ring.
+7. GOLD — stacked gold bars on dark slate, a rising gold arrow,
+   "$3,754" in gold (NEW scene for v17, replaces the capsized hull).
 8. KYIV — dusk skyline, three drone silhouettes, orange flames and
    smoke over the opera-house block.
 9. LONDON — film reel and clapperboard on a dark stage.

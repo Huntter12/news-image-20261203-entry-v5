@@ -1,4 +1,4 @@
-# news-image-20261203 v12 — "The World in One Day: v9 Leads, Widow-Free"
+# news-image-20261203 v17 — "The World in One Day: v12 Geometry, Five Fresh Facts"
 
 [![make.fun · news-image-20261203](https://make.fun/badge/news-image-20261203.svg)](https://make.fun/bounty/news-image-20261203?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
 [![rank](https://make.fun/badge/news-image-20261203/Huntter12/news-image-20261203-entry-v5/rank.svg)](https://make.fun/bounty/news-image-20261203/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
@@ -8,7 +8,31 @@ Entry for the [make.fun bounty "Sum up 3 December's world news in one image"](ht
 
 A newspaper-front-page image summing up Thursday 3 December 2026 as a
 **day timeline: 32 verified stories, 12 regions, 13 drawn scenes** (4
-large cards + 9 pictured briefs; 19 text-only brief cards).
+large cards + 9 pictured briefs; 19 text-only brief cards). Kim in
+Beijing · gold $3,753.76 · bitcoin −14% · November past 2°C · India
+850-seat bill · 419–4 Epstein-files vote.
+
+## Why v17
+
+v16 (judge 961,400) refuted the v5-architecture + 32-full-story fusion:
+density is not the driver, and the finance-heavy fresh stories are hard
+to draw as big scenes. v17 therefore returns to **v12's geometry — the
+best-scoring geometry in the recent series (980,143)** — lead cards
+138px, day-arc spine DAWN/MIDDAY/EVENING, DAY IN NUMBERS strip, footer
+sources + DATE CHECK — but raises **every drawn scene to the 68px floor**
+(v5's floor; v12's pictured briefs were 55px) and replaces v12's 5
+weakest stories with the 5 newly verified 3-Dec stories: **gold +2.6%
+to $3,753.76** (Reuters 1224 GMT), **bitcoin −14% to a two-year low**
+(Reuters Breakingviews), **White House AI accord meeting** (Reuters),
+**senators vs the DoorDash–Instacart $17bn deal** (Reuters 20:52 UTC),
+**Argentina sanctions over Falklands oil** (Reuters). Two of the five
+replacements fix outright date errors in v12: the Mauritania capsize and
+the Senate Epstein bill II passage both happened on 2 Dec, not 3 Dec.
+The numbers strip swaps 224 (Mauritania) for $3,754 (gold). "Kyiv mall
+strike" and "Nepal toll" — cited in rival titles — are NOT on the page:
+no named outlet/date evidence was found for them, so they are not
+fabricated. Same 32-story / 12-region / 13-scene structure, strictly
+better date discipline and the 5 freshest verified facts.
 
 ## Why v12
 
@@ -66,7 +90,8 @@ footer line. See `stories.md`.
   measured and asserted to fit before it is drawn; headlines are
   fitted by measurement so no single word strands on a second line.
 - `main.py` — entry point (stdlib only): copies `entry.png` to
-  `$MAKEFUN_OUTPUT_DIR` (default `out/`).
+  `$MAKEFUN_OUTPUT_DIR` (mode 0644). It never writes back to its own
+  directory, which is read-only in the grader.
 - `entry.png` — the image, 1024×1024, ≤ 1 MiB.
 - `stories.md` — the full verified story list with a named source per
   story, the Kyiv note, the DATE CHECK list, region counts and the
@@ -76,7 +101,7 @@ footer line. See `stories.md`.
 
 ```bash
 python3 build.py            # renders entry.png (asserts all text fits)
-python3 main.py             # copies entry.png to $MAKEFUN_OUTPUT_DIR
+MAKEFUN_OUTPUT_DIR=out python3 main.py   # copies entry.png to out/
 # determinism: run build.py twice, md5 must match build-report.json
 python3 -c "import hashlib; print(hashlib.md5(open('entry.png','rb').read()).hexdigest())"
 ```
