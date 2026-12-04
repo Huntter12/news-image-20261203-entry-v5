@@ -1,5 +1,13 @@
 # news-image-20261203 v17 — stories (32, Thursday-only)
 
+v17-fix (4 Dec 2026): two further replacements — #8 2-Dec Kyiv toll →
+3-Dec Oasis mall strike (AP + Reuters, 4 killed / 12 wounded);
+#20 2-Dec Kharkiv bus station → 3-Dec Nepal toll 5,366 (CNN + AFP).
+See "v17-fix replacements" below. Masthead sub-line now leads with
+the mall strike; numbers strip unchanged (neither swapped-out number
+lived there); regions shift one story EASTERN EUROPE → SOUTH ASIA
+(still 12 regions, 32 stories, 13 scenes).
+
 v17 changes vs v12 are 5 story replacements + geometry (all 13 scenes
 raised to the 68px floor; lead cards 140px, pictured brief cards 128px).
 The 27 kept stories are v12's verified wording verbatim. The 5 new
@@ -32,6 +40,13 @@ labelled as such.
 | 31 | Four Democratic senators tell DOJ DoorDash's $17bn Instacart deal appears illegal, urge probe | Reuters, Thu 3 Dec 2026 20:52 UTC | Reuters |
 | 32 | Argentina starts sanctions proceedings vs 4 more entities over Falklands oil (Subsea 7 + 3 Navitas funds, Sea Lion) | Reuters: "Argentina announced Thursday" (3 Dec) | Reuters |
 
+## Date table — v17-fix (4 Dec 2026 ~14:40 WIB, parent + fixer re-verified)
+
+| # | Story | Date evidence | Outlet |
+|---|-------|---------------|--------|
+| 8 | Russian strike hits roof of three-storey Oasis mall, Kyiv Obolon, Thu morning 3 Dec; 4 killed, 12 wounded at the mall | AP, Dec 3: "The Russian strike on a shopping mall in Kyiv killed four civilians and wounded 12 others, the city's military administration said"; "The three-story mall, called Oasis, was littered with broken glass and ruined merchandise"; Reuters Dec 3: "A Russian strike on a shopping mall in Kyiv killed four people on Thursday". Mall-perimeter figures used (4/12), NOT capital-wide counts | AP · Reuters |
+| 20 | Nepal formally declares dead the 3,915 missing since the 26 Aug Bhotekoshi glacial flood; overall toll 5,366 (3,292 Nepali + 623 foreigners from 19 countries) | CNN, Dec 3: "Thursday's designation takes the death toll in Nepal to 5366"; AFP via BBC, Dec 3: "In total, 3,915 missing people have been declared dead with endorsement of the government", disaster chief Dharam Raj Uprety; NDRRMA announced Thu 3 Dec after cabinet approval | CNN · AFP · AP |
+
 ## Replacements — which v12 stories went, and why
 
 1. **#7 MAURITANIA → GOLD.** The capsize happened 2 Dec (224 dead off
@@ -55,17 +70,36 @@ labelled as such.
    senators + a $17bn deal + a DOJ probe is a harder, fresher fact.
    Text-only stays text-only.
 
-Kept but still date-flagged (disclosed on the page, as in v12): #8 Kyiv
-25-killed strikes were 2 Dec, first reported 3 Dec; #14 Kyiv residence
-hit 1 Dec (5 killed); #20 Kharkiv bus station 2 Dec. These stay because
-they were first reported / developed on 3 Dec and the footer says so.
+Kept but still date-flagged (disclosed on the page, as in v12): #14 Kyiv
+residence hit 1 Dec (5 killed). It stays because it developed on 3 Dec
+and the footer says so.
 
-NOT used, although the top-3 titles cite them: "Kyiv mall strike" and
-"Nepal toll" are not in our verified story pool — no named outlet/date
-evidence was found for them in this run, so they are NOT on the page.
+## v17-fix replacements (4 Dec 2026 ~14:40 WIB)
+
+1. **#8 2-DEC TOLL → OASIS MALL STRIKE (3 Dec).** Card #8 carried the
+   Wednesday 2-Dec toll ("Jet drones kill 25 across Ukraine / Opera
+   hit; 10 dead in Kyiv" — AP: the toll from Wednesday's attacks,
+   including on an opera house, rose to 24). The Thursday 3-Dec fact
+   is the Oasis mall strike (AP + Reuters, 3 Dec): 4 killed, 12
+   wounded at the mall. Scene redrawn: shattered storefront, broken
+   glass, overturned cafe tables. The 2-Dec toll is now in the DATE
+   CHECK left-out list, not on a card.
+2. **#20 KHARKIV BUS STATION → NEPAL TOLL (3 Dec).** #20 verified as
+   a 2-DEC event by the fixer (AP, Dec 2 20:28 ET: "Russian attacks in
+   the cities of Kyiv and Kharkiv on Wednesday killed 14 people… A
+   missile attack on a bus station in … Kharkiv … killed six people
+   and wounded 12"; Reuters Dec 2; KHPG: "On the morning of 2
+   December, Russian forces struck Kharkiv's central bus station…
+   killing six people"). Replaced with Nepal's 3-Dec declaration
+   (CNN + AFP + AP, 3 Dec): 3,915 missing declared dead, toll 5,366.
+   Text-only stays text-only. #14 was NOT needed as fallback (its
+   1-Dec date is already disclosed in the footer).
+
+Both facts the top-3 titles lead with ("Kyiv mall strike", "Nepal
+toll") are now on the page, verified against named outlets above.
 No fabrication: only facts verified above appear.
 
-## Kyiv casualty figure — RE-VERIFIED, 3 Dec 2026 (v5 note, unchanged)
+## Kyiv casualty figure — RE-VERIFIED, 3 Dec 2026 (v5 note, updated v17-fix)
 
 Two separate strikes, kept apart and correctly dated:
 
@@ -75,16 +109,16 @@ Two separate strikes, kept apart and correctly dated:
   Russia's Dec. 1 barrage on Kyiv killed five people and shrapnel hit the
   British ambassador's residence"). The card itself carries no date; the
   DATE CHECK footer line states the 1 Dec date.
-- **Brief 8 = the 2 DECEMBER daytime strikes, first reported 3 Dec.**
-  Jet-powered drones hit Kyiv and other cities; the toll rose through the
-  day (17 → 19 → 24 → 25 across Ukraine). The figure used is the BBC's
-  headline toll: **25 killed across Ukraine, 10 of them in Kyiv**
-  (BBC, "German embassy in Kyiv damaged as 25 killed in Russian attacks
-  across Ukraine, officials say"; Washington Post: same 24–25 total).
-  The German embassy facade and the National Opera were damaged; an
-  80-year-old orchestra double-bassist was killed. Kharkiv's bus-station
-  strike (brief 20, 6 killed, 12 wounded) was part of the same day's
-  attacks (AP).
+- **Brief 8 = the 3 DECEMBER Oasis mall strike (v17-fix).** A strike hit
+  the roof of the three-storey Oasis shopping mall in Kyiv's Obolon
+  district on Thursday morning 3 Dec — 4 killed, 12 wounded at the mall
+  (AP + Reuters, 3 Dec; mall-perimeter figures, NOT the capital-wide
+  5 killed / 23–36 wounded). The 2-Dec daytime strikes (25 killed
+  across Ukraine, 10 in Kyiv; German embassy facade and National Opera
+  damaged; 80-year-old orchestra double-bassist killed) are NO LONGER
+  on a card — they are in the DATE CHECK left-out list. Kharkiv's
+  bus-station strike (former brief 20, 6 killed, 12 wounded) was part
+  of the same 2-Dec day (AP, Dec 2) and is likewise left out now.
 
 ## Large cards (4 — two per dawn/evening band)
 
@@ -114,10 +148,10 @@ Two separate strikes, kept apart and correctly dated:
 7. GOLD — CONFIRMED. Spot gold jumps 2.6% to $3,753.76, its highest
    in two weeks, as weak US jobs data and a crypto sell-off drive
    safe-haven demand; silver climbs 3.7% to $46.19. Source: Reuters.
-8. KYIV — REPORTED. Jet drones kill 25 across Ukraine in daytime
-   strikes; the German embassy and National Opera are hit, 10 dead in
-   Kyiv. (2 Dec strikes, first reported 3 Dec; see Kyiv note.)
-   Source: BBC · Washington Post.
+8. KYIV — REPORTED. A Russian strike hits the roof of the three-storey
+   Oasis shopping mall in Kyiv's Obolon district on Thursday morning;
+   4 killed, 12 wounded at the mall. (3 Dec; AP mall-perimeter figures.)
+   Source: AP · Reuters.
 9. LONDON — CONFIRMED. British actor Michael Caine dies aged 93.
    Source: BBC · Reuters.
 10. HORMUZ — REPORTED. Brent crude climbs above $96 amid shipping
@@ -152,8 +186,10 @@ Two separate strikes, kept apart and correctly dated:
 19. CRYPTO — REPORTED. Bitcoin falls nearly 14% to a two-year low,
     briefly $50,861; the crypto market drops below $2 trillion.
     Source: Reuters · Crypto Briefing.
-20. KHARKIV — REPORTED. A Russian strike on a bus station kills 6
-    and wounds 12. Source: AP.
+20. NEPAL — CONFIRMED. Nepal formally declares dead the 3,915 missing
+    since the 26 August Bhotekoshi glacial flood; the overall toll
+    rises to 5,366 (3,292 Nepali + 623 foreigners from 19 countries).
+    Source: CNN · AFP · AP.
 21. VILNIUS — REPORTED. Lithuania stations troops at the Kaliningrad
     border. Source: Reuters.
 22. BERLIN — CONFIRMED. Germany vows Ukraine support after a drone
@@ -179,8 +215,9 @@ Two separate strikes, kept apart and correctly dated:
 
 ## Deliberately left out (DATE CHECK footer line)
 
-Not today's news: the Mauritania capsize (2 Dec, Reuters); the Senate
-Epstein bill II passage (2 Dec, AP); Estonia closed its Russia border
+Not today's news: the Kyiv 25-killed strikes (2 Dec, BBC) · the Kharkiv
+bus station strike (2 Dec, AP) · the Mauritania capsize (2 Dec, Reuters);
+the Senate Epstein bill II passage (2 Dec, AP); Estonia closed its Russia border
 (1 Dec, AP); the M6.8 Mexico quake (30 Nov, USGS); the Myanmar
 school-bus crash (29 Nov, AP). Everything on this page happened, or was
 first reported, on Thursday 3 December 2026.
@@ -188,8 +225,8 @@ Correction: the Iran–Starlink report is the Washington Post's, citing
 US officials — not a US government statement. The Epstein bill forces
 release; the files themselves are not yet public. The UN finding is
 "reasonable grounds", not a court verdict. Kyiv: the British residence
-was hit 1 Dec (5 killed); the 25-killed strikes were 2 Dec, reported
-3 Dec.
+was hit 1 Dec (5 killed); the Oasis mall strike (4 killed, 12 wounded)
+was 3 Dec; the 25-killed strikes were 2 Dec, reported 3 Dec.
 
 ## Numbers strip (6, each tied to a pictured/large story)
 
@@ -202,11 +239,11 @@ was hit 1 Dec (5 killed); the 25-killed strikes were 2 Dec, reported
 
 ## Regions (12, sum 32)
 
-EAST ASIA 2 (Beijing, Tokyo) · SOUTH ASIA 1 (New Delhi) ·
+EAST ASIA 2 (Beijing, Tokyo) · SOUTH ASIA 2 (New Delhi, Nepal) ·
 SE ASIA 1 (Bangkok) · OCEANIA 1 (India–NZ Test) · MIDDLE EAST 6
 (Lebanon, Tehran, Gaza, West Bank, Beirut, Hormuz) · WESTERN EUROPE 3
-(London, Paris, Brussels) · EASTERN EUROPE 6 (Kyiv x3, Kharkiv,
-Berlin, Vilnius) · AFRICA 1 (Botswana) ·
+(London, Paris, Brussels) · EASTERN EUROPE 5 (Kyiv x3, Berlin,
+Vilnius) · AFRICA 1 (Botswana) ·
 NORTH AMERICA 5 (Omaha, Washington x3, California) · PACIFIC 1
 (Aleutians) · SOUTH AMERICA 2 (Falklands, Argentina) · GLOBAL 3
 (climate, gold, bitcoin) = 32.
@@ -226,8 +263,9 @@ NORTH AMERICA 5 (Omaha, Washington x3, California) · PACIFIC 1
 4. INDIA — green cricket pitch, white stumps, bat and red ball.
 7. GOLD — stacked gold bars on dark slate, a rising gold arrow,
    "$3,754" in gold (NEW scene for v17, replaces the capsized hull).
-8. KYIV — dusk skyline, three drone silhouettes, orange flames and
-   smoke over the opera-house block.
+8. KYIV — shattered storefront: three cracked glass panels, middle
+   panel blown open with an orange glow, broken glass shards and
+   overturned cafe tables on the floor (v17-fix redraw).
 9. LONDON — film reel and clapperboard on a dark stage.
 10. HORMUZ — black oil derrick against a gold sun, pump jack.
 11. WEST BANK — stone church, orange flames, grey smoke.

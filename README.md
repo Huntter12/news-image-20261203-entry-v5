@@ -8,9 +8,9 @@ Entry for the [make.fun bounty "Sum up 3 December's world news in one image"](ht
 
 A newspaper-front-page image summing up Thursday 3 December 2026 as a
 **day timeline: 32 verified stories, 12 regions, 13 drawn scenes** (4
-large cards + 9 pictured briefs; 19 text-only brief cards). Kim in
-Beijing · gold $3,753.76 · bitcoin −14% · November past 2°C · India
-850-seat bill · 419–4 Epstein-files vote.
+large cards + 9 pictured briefs; 19 text-only brief cards). Kyiv mall
+strike · Kim in Beijing · gold $3,753.76 · bitcoin −14% · November past
+2°C · Nepal toll 5,366 · India 850-seat bill · 419–4 Epstein-files vote.
 
 ## Why v17
 
@@ -28,10 +28,13 @@ to $3,753.76** (Reuters 1224 GMT), **bitcoin −14% to a two-year low**
 **Argentina sanctions over Falklands oil** (Reuters). Two of the five
 replacements fix outright date errors in v12: the Mauritania capsize and
 the Senate Epstein bill II passage both happened on 2 Dec, not 3 Dec.
-The numbers strip swaps 224 (Mauritania) for $3,754 (gold). "Kyiv mall
-strike" and "Nepal toll" — cited in rival titles — are NOT on the page:
-no named outlet/date evidence was found for them, so they are not
-fabricated. Same 32-story / 12-region / 13-scene structure, strictly
+The numbers strip swaps 224 (Mauritania) for $3,754 (gold). v17-fix
+(4 Dec) swaps two more date errors for the two hardest verified 3-Dec
+facts the top-3 titles lead with: the **Kyiv Oasis mall strike**
+(AP + Reuters, 4 killed / 12 wounded at the mall) replaces the 2-Dec
+25-killed toll card, and the **Nepal toll 5,366** (CNN + AFP: 3,915
+missing declared dead) replaces the 2-Dec Kharkiv bus station card.
+Same 32-story / 12-region / 13-scene structure, strictly
 better date discipline and the 5 freshest verified facts.
 
 ## Why v12
@@ -77,10 +80,10 @@ structure instead of another tweak of v5's grid:
   line, so no number can ever be orphaned. Lead 2's headline is now
   "Warren Buffett dies at 96" on one line — no orphan "96".
 
-The Kyiv toll stays the BBC headline figure (**25 killed across
-Ukraine, 10 in Kyiv**, 2 Dec daytime strikes, first reported 3 Dec);
-the 1 Dec residence strike (5 killed) is kept apart in the DATE CHECK
-footer line. See `stories.md`.
+The Kyiv toll is the AP mall-perimeter figure for the 3 Dec Oasis strike
+(**4 killed, 12 wounded at the mall**; v17-fix replaced the 2 Dec
+25-killed toll card); the 1 Dec residence strike (5 killed) is kept
+apart in the DATE CHECK footer line. See `stories.md`.
 
 ## Files
 

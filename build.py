@@ -300,28 +300,54 @@ def scene_gold(d, x, y, w, h):
 
 
 def scene_kyiv(d, x, y, w, h):
-    # dusk sky bands
-    for i, col in enumerate(((72, 44, 90), (150, 70, 60), (220, 120, 60))):
-        d.rectangle([x, y + h * i / 3, x + w, y + h * (i + 1) / 3], fill=col)
-    # skyline silhouettes
-    for i, (fx, fw, fh) in enumerate(((0.02, 0.20, 0.42), (0.26, 0.16, 0.55),
-                                      (0.46, 0.22, 0.38), (0.72, 0.26, 0.48))):
-        d.rectangle([x + w * fx, y + h * (1 - fh), x + w * (fx + fw), y + h],
-                    fill=(24, 18, 32))
-    # flames over the opera block
-    for fx, fh in ((0.30, 0.30), (0.36, 0.38), (0.42, 0.26)):
-        d.polygon([(x + w * fx, y + h * 0.72),
-                   (x + w * (fx + 0.05), y + h * (0.72 - fh)),
-                   (x + w * (fx + 0.10), y + h * 0.72)],
-                  fill=(255, 140, 0))
-    # smoke
-    d.ellipse([x + w * 0.28, y + h * 0.18, x + w * 0.48, y + h * 0.42],
-              fill=(120, 120, 125))
-    # three drone silhouettes
-    for fx, fy in ((0.60, 0.20), (0.72, 0.12), (0.84, 0.24)):
-        cx, cy = x + w * fx, y + h * fy
-        d.ellipse([cx - 8, cy - 3, cx + 8, cy + 3], fill=(10, 10, 14))
-        d.line([cx - 12, cy - 6, cx + 12, cy - 6], fill=(10, 10, 14), width=1)
+    """v17-fix: the Oasis mall, 3 Dec — shattered storefront, broken
+    glass, overturned cafe tables (AP: 'littered with broken glass and
+    ruined merchandise. Cafe tables and chairs were overturned')."""
+    # mall interior: warm wall above, darker floor below
+    d.rectangle([x, y, x + w, y + h * 0.62], fill=(148, 132, 108))
+    d.rectangle([x, y + h * 0.62, x + w, y + h], fill=(74, 66, 58))
+    # ceiling light strip
+    d.rectangle([x + w * 0.06, y + h * 0.06, x + w * 0.94, y + h * 0.12],
+                fill=(240, 228, 190))
+    # three storefront glass panels, cracked
+    for i, fx in enumerate((0.06, 0.36, 0.66)):
+        px, pw = x + w * fx, w * 0.26
+        d.rectangle([px, y + h * 0.18, px + pw, y + h * 0.62],
+                    fill=(42, 58, 74), outline=(210, 200, 180))
+        # crack star from the panel centre, kept inside the panel
+        cx, cy = px + pw / 2, y + h * 0.40
+        for dx, dy in ((-0.40, -0.20), (0.42, -0.18), (-0.44, 0.18),
+                       (0.40, 0.20), (0.0, -0.22), (0.45, 0.05)):
+            d.line([cx, cy, cx + pw * dx, cy + h * dy],
+                   fill=(220, 230, 240), width=1)
+    # shattered middle panel: jagged hole, dark inside, orange glow
+    mx = x + w * 0.36
+    d.polygon([(mx + w * 0.05, y + h * 0.24), (mx + w * 0.14, y + h * 0.18),
+               (mx + w * 0.22, y + h * 0.30), (mx + w * 0.18, y + h * 0.44),
+               (mx + w * 0.10, y + h * 0.55), (mx + w * 0.03, y + h * 0.42)],
+              fill=(18, 14, 12))
+    d.polygon([(mx + w * 0.08, y + h * 0.40), (mx + w * 0.13, y + h * 0.32),
+               (mx + w * 0.17, y + h * 0.44)], fill=(255, 140, 0))
+    # broken glass shards scattered on the floor
+    for fx, fy, s in ((0.12, 0.70, 7), (0.22, 0.82, 5), (0.55, 0.74, 6),
+                      (0.68, 0.86, 5), (0.85, 0.72, 7), (0.44, 0.88, 4)):
+        sx, sy = x + w * fx, y + h * fy
+        d.polygon([(sx, sy), (sx + s, sy + 2), (sx + 2, sy + s)],
+                  fill=(200, 215, 230))
+    # overturned cafe table: round top on its side + splayed legs
+    tx, ty = x + w * 0.78, y + h * 0.72
+    d.ellipse([tx - 13, ty - 4, tx + 13, ty + 4], fill=(120, 84, 50),
+              outline=(70, 48, 28))
+    d.line([tx - 8, ty + 2, tx - 14, ty + 14], fill=(70, 48, 28), width=2)
+    d.line([tx + 6, ty + 2, tx + 12, ty + 13], fill=(70, 48, 28), width=2)
+    # overturned chair beside it, thicker so it reads on the dark floor
+    cx, cy = x + w * 0.58, y + h * 0.78
+    d.line([cx, cy, cx + 12, cy + 8], fill=(150, 130, 105), width=4)
+    d.line([cx + 2, cy + 2, cx - 4, cy + 12], fill=(150, 130, 105), width=3)
+    d.line([cx + 8, cy + 4, cx + 4, cy + 14], fill=(150, 130, 105), width=3)
+    # smoke wisp over the shattered panel
+    d.ellipse([x + w * 0.38, y + h * 0.02, x + w * 0.56, y + h * 0.20],
+              fill=(160, 160, 160))
 
 
 def scene_film(d, x, y, w, h):
@@ -498,8 +524,8 @@ PICTURED = {
             headline="Gold hits 2-week high",
             deck="Gold +2.6% to $3,753.76."),
     8: dict(cat="WAR", place="KYIV", badge="REPORTED",
-            headline="Jet drones kill 25 across Ukraine",
-            deck="Opera hit; 10 dead in Kyiv."),
+            headline="Kyiv mall strike kills 4",
+            deck="Oasis mall hit; 12 wounded."),
     9: dict(cat="OBITUARY", place="LONDON", badge="CONFIRMED",
             headline="Caine dies aged 93",
             deck="British screen legend dies."),
@@ -545,9 +571,9 @@ TEXT = {
     19: dict(cat="MARKETS", place="CRYPTO", badge="REPORTED",
              headline="Bitcoin plunges 14%",
              deck="Two-year low near $50,861."),
-    20: dict(cat="WAR", place="KHARKIV", badge="REPORTED",
-             headline="Bus strike kills 6",
-             deck="Bus station hit in Kharkiv."),
+    20: dict(cat="DISASTER", place="NEPAL", badge="CONFIRMED",
+             headline="Nepal toll now 5,366",
+             deck="3,915 missing declared dead."),
     21: dict(cat="EUROPE", place="VILNIUS", badge="REPORTED",
              headline="Lithuania guards Kaliningrad border",
              deck="Troops at Kaliningrad border."),
@@ -583,7 +609,7 @@ NUMBERS = [
     ("$96+", "BRENT CRUDE"), ("419", "EPSTEIN-FILE VOTES"),
 ]
 
-SOURCES = ("Sources: Reuters, KCNA, AP, BBC, USGS, NWS, UNESCO, Eurostat, "
+SOURCES = ("Sources: Reuters, KCNA, AP, BBC, AFP, CNN, USGS, NWS, UNESCO, Eurostat, "
            "INSEE, Copernicus, MSF, S&P Global, The Hindu, ESPNcricinfo, "
            "Washington Post, UN, White House, Crypto Briefing. "
            "Drawn scenes — no AI images.")
@@ -718,7 +744,7 @@ def build():
     # (the v14 clipping bug: no glyph may be cut by a card drawn over it).
     assert tb[1] >= y + 14, "masthead title collides with kicker"
     d.text((MARGIN, y + 13), title, font=tf, fill=INK)
-    sub = "Kim in Beijing \u00b7 Gold $3,753.76 \u00b7 Bitcoin -14% \u00b7 November past 2\u00b0C"
+    sub = "Kyiv mall strike \u00b7 Kim in Beijing \u00b7 Gold $3,753.76 \u00b7 Bitcoin -14% \u00b7 November past 2\u00b0C"
     sf = fit_oneline(d, sub, [11, 10], CW, tag="masthead sub-line")
     sb = d.textbbox((MARGIN, y + 52), sub, font=sf)
     assert sb[1] >= tb[3] + 2, "masthead sub-line collides with title"
